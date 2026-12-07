@@ -55,6 +55,8 @@ goes through QMP, and WinQEMU never bundles or downloads QEMU.
 ## Pull requests
 
 - One subject per pull request, based on `main`.
-- CI builds the shell and runs the core tests on each pull request.
+- CI builds the shell and runs the core tests on each pull request. `main` is protected: a pull request is merged only
+  once CI passes on it, brought up to date with `main` (the **Update branch** button). The maintainer works the same way,
+  through pull requests.
 - By contributing, you agree that your contribution is distributed under the project's license, the
   [GPL-3.0](LICENSE).

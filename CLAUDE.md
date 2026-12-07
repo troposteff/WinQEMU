@@ -58,6 +58,14 @@ dotnet build WinQEMU\WinQEMU.csproj -c Debug -p:Platform=x64 -p:RuntimeIdentifie
   propre stockage local).
 - **WinQEMU ouvert verrouille ses fichiers** : la compilation échoue. Fermer l'app avant de déployer ;
   pour seulement vérifier que ça compile, ajouter `-p:OutDir=<dossier temporaire>\`.
+- **Une branche et une PR par sujet, jamais de push sur `main`** (choix de l'utilisateur, 07/12/2026, après la PR 7 de
+  Netris89 : trois gros commits poussés sur `main` pendant qu'elle touchait les mêmes fichiers ; il l'a découvert au conflit,
+  et sa résolution a cassé sa branche). `main` protégé sur GitHub : PR obligatoire, `build-and-test` réussi sur la branche
+  **à jour avec `main`**, administrateurs compris, aucune approbation exigée (l'utilisateur fusionne ses PR), ni force-push
+  ni suppression. La CI tourne sur **toute** PR (`ci.yml` : un contrôle exigé qu'un `paths-ignore` saute ne répond jamais,
+  et une PR de documentation attendrait pour toujours) ; sur un push dans `main`, elle saute toujours la documentation.
+  Une PR extérieure ouverte sur les mêmes fichiers est prévenue avant la fusion de la nôtre. Fusion seulement sur le
+  « oui » de l'utilisateur.
 - **Ne jamais faire `Remove-AppxPackage`** pour forcer un rafraîchissement : cela efface le stockage
   local du paquet, dont `settings.json`, et toutes les VM disparaissent de l'app. Si un retour de version
   oblige à désenregistrer, sauvegarder d'abord

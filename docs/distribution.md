@@ -20,7 +20,8 @@ WinGet would take. For users, the README covers installing, updating and uninsta
 All from the author's PC, in this order:
 
 1. **Prepare.** Raise `Version` in `WinQEMU/Package.appxmanifest` (Windows only updates to a higher version), write the
-   "What's new" sections of `packaging/store/listing.en.md` and `listing.fr.md`, commit and push on `main`.
+   "What's new" sections of `packaging/store/listing.en.md` and `listing.fr.md`, in a pull request merged into `main`
+   (`main` is protected: no direct push).
 2. **Submit to the Store.** `pwsh ./tools/Publish-Store.ps1`: builds the Store package, uploads a draft, sends it to
    certification on "yes" ([Store updates](#store-updates-toolspublish-storeps1)).
 3. **Wait for certification.** Partner Center sends an email; meanwhile `msstore submission status 9NTWD738Z396`, or

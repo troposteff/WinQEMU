@@ -282,8 +282,11 @@ Installer ne met à jour que vers plus haut.
   « virtio-win's guest tools is missing » 2 min après le démarrage, bouton, « Guest tools: installed » 5 min 30 plus tard,
   service `spice-agent` en marche et canal du presse-papiers connecté. **Copier-coller vérifié (08/12/2026)**, session
   ouverte dans l'invité : texte accentué copié sur ce PC relu dans le presse-papiers de l'invité, et l'inverse (lu et posé
-  dans la session de l'utilisateur par une tâche planifiée lancée par l'agent). Non vérifié : le dialogue sans agent. Sous
-  TCG, le programme du glisser hors de l'invité ne se compile pas non plus en 120 s.
+  dans la session de l'utilisateur par une tâche planifiée lancée par l'agent). **Dialogue sans agent vérifié
+  (08/12/2026)** : service `QEMU-GA` désactivé, invité arrêté complètement (`shutdown /s` : un arrêt par le bouton
+  d'alimentation est un démarrage rapide, qui rend l'agent tel qu'il tournait), machine démarrée ; « did not answer within
+  3 min », bouton, dialogue qui renvoie à l'installation automatique, aucune ISO insérée. Sous TCG, le programme du
+  glisser hors de l'invité ne se compile pas non plus en 120 s.
 - **Système et processeur séparés** (stratégie validée avec l'utilisateur le 07/12/2026, en réponse à la PR 7 de Netris89) :
   un profil par couple système × processeur. `GuestOsCatalog.Systems` (chacun sur x86-64), `Variants` (les autres
   processeurs, faits par `On` : UEFI, virtio et modèle du processeur sur une carte `virt`), niveau `GuestOsSupport` :

@@ -1586,8 +1586,9 @@ Chacun a coûté du temps ; les commentaires du code donnent le détail.
   l'hyperviseur masqué, il démarre sur les périphériques émulés de QEMU. (2) Hyper-V masqué, le modèle v3 **panique 3
   démarrages sur 5** (`panic: bad pte`, `page fault` dans `pmap_remove_pages`, après un signal reçu par un processus) ;
   ni CET ni la tablette USB n'y sont pour rien, AVX seul ou BMI/FMA seuls passent sans qu'un coupable unique ressorte ;
-  le v2 masqué atteint l'installateur 9 fois sur 9. Pas vérifié dans l'interface : l'assistant (même chemin que
-  `VmLibrary.CreateAsync`, testé) ni le bouton « Par défaut ».
+  le v2 masqué atteint l'installateur 9 fois sur 9. **Vérifié dans l'interface (08/12/2026)** : machine FreeBSD créée par
+  l'assistant, descripteur au modèle BSD ; AVX ajouté et `hypervisor` coché dans « Réglages avancés… », puis « Réglages par
+  défaut » : retour au modèle BSD exact (machine jetable supprimée ensuite).
   **Démarrage rapide de Windows** : un « arrêt » de Windows est une mise en veille prolongée du noyau, qui repart avec le
   processeur de son démarrage précédent. Win11 essai, noyau démarré avec l'ancien modèle, restait sans AVX (0x803,
   noyau en marche depuis 2 h 15) jusqu'à un vrai redémarrage. Un changement de modèle ne compte donc pour un invité

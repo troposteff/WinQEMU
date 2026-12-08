@@ -31,11 +31,13 @@ namespace WinQEMU.ViewModels
                 manager.VirtualMachines.Select(vm => vm.Name),
                 StringComparer.CurrentCultureIgnoreCase);
 
-            _selectedProfile = GuestOsCatalog.Default;
+            _selectedSystem = _selectedProfile = GuestOsCatalog.Default;
             Families = GuestOsCatalog.Families.Select(key => new GuestOsFamily(key)).ToList();
-            _selectedFamily = Families.First(f => f.Key == _selectedProfile.Family);
-            foreach (var profile in GuestOsCatalog.Profiles.Where(p => p.Family == _selectedFamily.Key))
-                Profiles.Add(profile);
+            _selectedFamily = Families.First(f => f.Key == _selectedSystem.Family);
+            foreach (var system in GuestOsCatalog.Systems.Where(p => p.Family == _selectedFamily.Key))
+                Systems.Add(system);
+            FillArchitectures();
+            _selectedArchitectureChoice = Architectures[0];
             ApplyProfile(_selectedProfile);
 
             Name = MakeUniqueName(DialogText.NewVmDefaultName);
@@ -160,7 +162,7 @@ namespace WinQEMU.ViewModels
             var (error, advisory) = StepIndex switch
             {
                 0 => ValidateIdentity(),
-                1 => (null, SelectedProfile.Caveats),
+                1 => ValidateSystem(),
                 2 => ValidatePlatform(),
                 3 => ValidateDisk(),
                 4 => ValidateMedia(),
@@ -196,6 +198,32 @@ namespace WinQEMU.ViewModels
             return (null, null);
         }
 
+        /// <summary>
+        /// The system on its processor: refused when this QEMU has no emulator for it; said when no one has seen it work
+        /// (an experimental pair), and when this PC can only emulate it, decided here rather than in the catalog: the same
+        /// ARM64 system runs natively on an ARM64 PC.
+        /// </summary>
+        private (string? Error, string? Advisory) ValidateSystem()
+        {
+            var profile = SelectedProfile;
+            var processor = SelectedArchitectureName;
+            var installation = _manager.Installation;
+            if (installation is not null && !installation.SupportsArchitecture(profile.Architecture))
+            {
+                return (string.Format(CultureInfo.CurrentCulture, PlatformText.ValidateNoEmulator, processor,
+                    QemuLocator.SystemBinaryName(profile.Architecture)), null);
+            }
+
+            var notes = new List<string>();
+            if (profile.Support == GuestOsSupport.Experimental && profile.Key != "other")
+                notes.Add(string.Format(CultureInfo.CurrentCulture, DialogText.NewVmExperimentalPair, profile.DisplayName, processor));
+            if (GuestArchitectures.Of(profile.Architecture).Host != System.Runtime.InteropServices.RuntimeInformation.OSArchitecture)
+                notes.Add(string.Format(CultureInfo.CurrentCulture, DialogText.NewVmEmulatedProcessor, processor));
+            if (!string.IsNullOrEmpty(profile.Caveats))
+                notes.Add(profile.Caveats);
+            return (null, notes.Count == 0 ? null : string.Join(Environment.NewLine + Environment.NewLine, notes));
+        }
+
         private (string? Error, string? Advisory) ValidatePlatform()
         {
             if (CpuCount < 1)
@@ -207,7 +235,7 @@ namespace WinQEMU.ViewModels
             var installation = _manager.Installation;
             if (installation is not null
                 && Firmware != FirmwareType.Bios
-                && !installation.SupportsUefi(SelectedProfile.Architecture, Firmware == FirmwareType.UefiSecureBoot))
+                && !installation.SupportsUefi(SelectedArchitecture, Firmware == FirmwareType.UefiSecureBoot))
             {
                 return (string.Format(CultureInfo.CurrentCulture, DialogText.NewVmNoUefi, installation.InstallDirectory), null);
             }
@@ -363,7 +391,7 @@ namespace WinQEMU.ViewModels
         // ---- Step 2: guest OS ----
 
         /// <summary>The systems of <see cref="SelectedFamily"/> only: two short lists rather than one of two dozen.</summary>
-        public ObservableCollection<GuestOsProfile> Profiles { get; } = new();
+        public ObservableCollection<GuestOsProfile> Systems { get; } = new();
 
         public IReadOnlyList<GuestOsFamily> Families { get; }
 
@@ -376,20 +404,69 @@ namespace WinQEMU.ViewModels
                 if (value is null || !SetProperty(ref _selectedFamily, value))
                     return;
 
-                // Emptying the list makes the system box write null into SelectedProfile, which ignores it; the first
+                // Emptying the list makes the system box write null into SelectedSystem, which ignores it; the first
                 // system of the family is then chosen, and the box finds it in the list it now holds.
-                Profiles.Clear();
-                foreach (var profile in GuestOsCatalog.Profiles.Where(p => p.Family == value.Key))
-                    Profiles.Add(profile);
-                SelectedProfile = Profiles[0];
+                Systems.Clear();
+                foreach (var system in GuestOsCatalog.Systems.Where(p => p.Family == value.Key))
+                    Systems.Add(system);
+                SelectedSystem = Systems[0];
+            }
+        }
+
+        private GuestOsProfile _selectedSystem;
+        /// <summary>The system chosen, on its first processor (a profile of <see cref="GuestOsCatalog.Systems"/>).</summary>
+        public GuestOsProfile SelectedSystem
+        {
+            get => _selectedSystem;
+            set
+            {
+                if (value is null || !SetProperty(ref _selectedSystem, value))
+                    return;
+
+                // The processor chosen is kept when the new system runs on it: someone making ARM64 machines picks the
+                // processor once. Otherwise the system's first one, its usual.
+                var keep = _selectedArchitectureChoice?.Profile.Architecture;
+                FillArchitectures();
+                SelectedArchitectureChoice = Architectures.FirstOrDefault(c => c.Profile.Architecture == keep) ?? Architectures[0];
+            }
+        }
+
+        /// <summary>The processors <see cref="SelectedSystem"/> runs on (<see cref="GuestOsCatalog.ArchitecturesOf"/>).</summary>
+        public ObservableCollection<ArchitectureChoice> Architectures { get; } = new();
+
+        /// <summary>A list of one is shown, not offered: that system has no other processor in the catalog.</summary>
+        public bool CanChooseArchitecture => Architectures.Count > 1;
+
+        private void FillArchitectures()
+        {
+            // Emptying it makes the processor box write null into SelectedArchitectureChoice, which ignores it.
+            Architectures.Clear();
+            foreach (var profile in GuestOsCatalog.ArchitecturesOf(_selectedSystem.Key))
+                Architectures.Add(new ArchitectureChoice(profile));
+            RaisePropertyChanged(nameof(CanChooseArchitecture));
+        }
+
+        private ArchitectureChoice? _selectedArchitectureChoice;
+        public ArchitectureChoice? SelectedArchitectureChoice
+        {
+            get => _selectedArchitectureChoice;
+            set
+            {
+                if (value is null)
+                    return;
+                // Set even when equal: a new list holds new choices, and the box must find the one it shows in it.
+                _selectedArchitectureChoice = value;
+                RaisePropertyChanged(nameof(SelectedArchitectureChoice));
+                SelectedProfile = value.Profile;
             }
         }
 
         private GuestOsProfile _selectedProfile;
+        /// <summary>The system on the processor chosen: what the machine is made from.</summary>
         public GuestOsProfile SelectedProfile
         {
             get => _selectedProfile;
-            set
+            private set
             {
                 if (value is null || !SetProperty(ref _selectedProfile, value))
                     return;
@@ -397,6 +474,8 @@ namespace WinQEMU.ViewModels
                 ApplyProfile(value);
                 _selectedDesktop = null;
                 RaisePropertyChanged(nameof(SelectedDesktop));
+                RaisePropertyChanged(nameof(SelectedArchitecture));
+                RaisePropertyChanged(nameof(SelectedArchitectureName));
                 RaiseUnattended();
                 RaisePropertyChanged(nameof(IsoDownloadPage));
                 RaisePropertyChanged(nameof(IsoDownloadText));
@@ -404,6 +483,11 @@ namespace WinQEMU.ViewModels
                 RevalidateCurrentStep();
             }
         }
+
+        public GuestArchitecture SelectedArchitecture => SelectedProfile.Architecture;
+
+        /// <summary>"ARM64", "x86 (i386)": the name the processor list shows.</summary>
+        public string SelectedArchitectureName => GuestArchitectures.Of(SelectedArchitecture).Name;
 
         /// <summary>The publisher's download page for this system, next to the ISO field; WinQEMU downloads nothing.</summary>
         public Uri? IsoDownloadPage =>
@@ -456,6 +540,8 @@ namespace WinQEMU.ViewModels
         {
             FirmwareType.Bios, FirmwareType.Uefi, FirmwareType.UefiSecureBoot
         };
+
+
 
         private bool _rtcLocalTime;
         public bool RtcLocalTime { get => _rtcLocalTime; set => SetProperty(ref _rtcLocalTime, value); }
@@ -715,7 +801,7 @@ namespace WinQEMU.ViewModels
                 var culture = CultureInfo.CurrentCulture;
                 builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryName, Name.Trim()));
                 builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryLocation, TargetFolder));
-                builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryGuest, SelectedProfile.DisplayName, SelectedProfile.Architecture));
+                builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryGuest, SelectedProfile.DisplayName, SelectedArchitectureName));
                 builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryFirmware, DescribeFirmware(Firmware)));
                 builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryCpus, CpuCount));
                 builder.AppendLine(string.Format(culture, DialogText.NewVmSummaryMemory, FormatMb(MemoryMb)));
@@ -773,7 +859,7 @@ namespace WinQEMU.ViewModels
             var config = new VmConfig
             {
                 Name = Name.Trim(),
-                Architecture = SelectedProfile.Architecture,
+                Architecture = SelectedArchitecture,
                 CpuModel = VmConfig.DefaultCpuModelFor(SelectedProfile.Key),
                 Firmware = Firmware,
                 CpuCount = CpuCount,
@@ -815,7 +901,7 @@ namespace WinQEMU.ViewModels
             Name = Name.Trim(),
             Description = Description,
             GuestOs = SelectedProfile.Key,
-            Architecture = SelectedProfile.Architecture,
+            Architecture = SelectedArchitecture,
             Firmware = Firmware,
             CpuCount = CpuCount,
             MemoryMb = MemoryMb,
@@ -831,7 +917,7 @@ namespace WinQEMU.ViewModels
             NicModel = NicModel,
             RtcLocalTime = RtcLocalTime,
             Unattended = UseUnattended && !IsLinuxUnattended
-                ? WindowsUnattendedSetup.ForHost(UnattendedUser, UnattendedPassword, UnattendedComputerName.Trim(), IsoPath, SelectedProfile.Key, SelectedProfile.Architecture)
+                ? WindowsUnattendedSetup.ForHost(UnattendedUser, UnattendedPassword, UnattendedComputerName.Trim(), IsoPath, SelectedProfile.Key, SelectedArchitecture)
                 : null,
             UnattendedLinux = UseUnattended && IsLinuxUnattended
                 ? UbuntuUnattendedSetup.ForHost(UnattendedUser, UnattendedPassword, UnattendedComputerName.Trim(), SelectedDesktop.Value)

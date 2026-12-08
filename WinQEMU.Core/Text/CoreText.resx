@@ -9,7 +9,6 @@
   <data name="GuestOsVirtioCaveat" xml:space="preserve"><value>Windows has no built-in virtio driver, so the disk uses SATA, which works without one. For better performance, provide the virtio-win ISO and switch the disk back to virtio after installation.</value></data>
   <data name="GuestOsWindows7Caveat" xml:space="preserve"><value>These versions do not handle UEFI reliably under QEMU: the firmware stays BIOS and the disk IDE.</value></data>
   <data name="GuestOsLinuxGeneric" xml:space="preserve"><value>Linux (generic)</value></data>
-  <data name="GuestOsArm64Caveat" xml:space="preserve"><value>Architecture different from the host: QEMU will emulate the processor (TCG), without hardware acceleration. Expect performance to be roughly an order of magnitude lower.</value></data>
   <data name="GuestOsOther" xml:space="preserve"><value>Other / unknown</value></data>
   <data name="GuestOsOtherCaveat" xml:space="preserve"><value>Safe configuration: BIOS and SATA, which almost any system can boot from.</value></data>
   <data name="SharedFolderReadOnly" xml:space="preserve"><value>Read-only</value></data>

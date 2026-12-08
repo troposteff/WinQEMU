@@ -94,11 +94,13 @@
                 <StackPanel Spacing="10" Visibility="{Binding IsStep2, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource Hint}"
                                Text="{x:Bind t:DialogText.NewVmOsHint}" />
-                    <!-- Family, then system, as VMware's wizard: two short lists rather than one of two dozen. -->
+                    <!-- Family, then system, as VMware's wizard: two short lists rather than one of two dozen; then the
+                         processors that system runs on, a PC first. -->
                     <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="160" />
                         </Grid.ColumnDefinitions>
                         <ComboBox
                             Grid.Column="0"
@@ -112,8 +114,16 @@
                             HorizontalAlignment="Stretch"
                             DisplayMemberPath="DisplayName"
                             Header="{x:Bind t:DialogText.NewVmOperatingSystem}"
-                            ItemsSource="{Binding Profiles}"
-                            SelectedItem="{Binding SelectedProfile, Mode=TwoWay}" />
+                            ItemsSource="{Binding Systems}"
+                            SelectedItem="{Binding SelectedSystem, Mode=TwoWay}" />
+                        <ComboBox
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            DisplayMemberPath="Label"
+                            Header="{x:Bind t:DialogText.NewVmProcessor}"
+                            IsEnabled="{Binding CanChooseArchitecture, Mode=OneWay}"
+                            ItemsSource="{Binding Architectures}"
+                            SelectedItem="{Binding SelectedArchitectureChoice, Mode=TwoWay}" />
                     </Grid>
 
                     <Border Padding="12" Background="#11000000" CornerRadius="6">
@@ -121,7 +131,7 @@
                             <TextBlock FontWeight="SemiBold" Text="{x:Bind t:DialogText.NewVmAppliedValues}" />
                             <TextBlock Style="{StaticResource Hint}">
                                 <Run Text="{x:Bind t:DialogText.NewVmArchitectureLabel}" />
-                                <Run Text="{Binding SelectedProfile.Architecture, Mode=OneWay}" />
+                                <Run Text="{Binding SelectedArchitectureName, Mode=OneWay}" />
                             </TextBlock>
                             <TextBlock Style="{StaticResource Hint}">
                                 <Run Text="{x:Bind t:DialogText.NewVmFirmwareLabel}" />

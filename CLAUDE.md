@@ -286,15 +286,18 @@ Installer ne met à jour que vers plus haut.
 - **Système et processeur séparés** (stratégie validée avec l'utilisateur le 07/12/2026, en réponse à la PR 7 de Netris89) :
   un profil par couple système × processeur. `GuestOsCatalog.Systems` (chacun sur x86-64), `Variants` (les autres
   processeurs, faits par `On` : UEFI, virtio et modèle du processeur sur une carte `virt`), niveau `GuestOsSupport` :
-  **Validé** (vu marcher ici : Alpine sur les cinq, Windows 11 ARM64) ou **Expérimental** (l'éditeur publie un installateur,
+  **Validé** (vu marcher : Alpine sur les cinq, Windows 11 ARM64, FreeBSD ARM64 par Netris89) ou **Expérimental** (l'éditeur publie un installateur,
   rien d'essayé) ; un couple absent n'est pas proposé, pas d'« incompatible ». `VmConfig.GuestOs` garde la clé du système,
   `Architecture` le processeur, `Find(clé, architecture)` donne le profil d'une machine. **Anciennes clés**
   (`windows-11-arm64`, `linux-arm64`…) : alias de leur couple, les descripteurs ne changent pas. Installation automatique
   seulement sur un couple validé. Garde-fou : chaque couple construit une machine que `Validate` accepte
   (`GuestOsCatalogTests`). **L'architecture n'est plus modifiable dans Matériel** (affichée seulement : le système installé
-  et `firmware-vars.fd` appartiennent au processeur de création). Reste à faire : la liste Processeur de l'assistant
-  (après le système, filtrée par `ArchitecturesOf`, avertissement d'émulation par `ResolveAccelerator`), avec Netris89 ;
-  `Profiles` liste d'ici là les systèmes et les anciennes clés.
+  et `firmware-vars.fd` appartiennent au processeur de création). **Assistant** (sur la PR 7 de Netris89, 08/12/2026) :
+  Famille, Système (`GuestOsCatalog.Systems`), puis **Processeur** (`ArchitecturesOf` du système, grisée s'il n'en a
+  qu'un), qui donne le profil ; le processeur choisi est gardé d'un système à l'autre s'il y figure. Sous les listes : refus
+  si ce QEMU n'a pas l'émulateur, « Expérimental » pour un couple non validé, et **« émulé » calculé pour ce PC**
+  (`GuestArchitectures.Host`), plus dans les profils : sur un PC ARM64, ARM64 tourne en natif. `Profiles` (systèmes et
+  anciennes clés) ne sert plus qu'à `Find(clé)` et à l'import.
 - Détection de QEMU : un dossier dont `qemu-system --version` ne répond pas est écarté (il masquait un QEMU valide plus
   loin), et un dossier choisi dans les Paramètres qui n'existe plus est dit.
 - **QEMU dont une DLL manque** (issue 5, 02/12/2026 : installateur weilnetz du 01/12/2026, QEMU 11.1.90) : son `SDL2.dll`

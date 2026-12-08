@@ -152,8 +152,8 @@ namespace WinQEMU.Core.Models
                 DiskBus.VirtioBlk, NicModel.VirtioNet, false, false, caveats, page, BsdCpuModel);
 
         /// <summary>
-        /// The systems on their other processors, always emulated on this PC. Validated: installed and started here
-        /// (Alpine 3.25 on each, Windows 11 ARM64 unattended). Experimental: the system publishes an installer for that
+        /// The systems on their other processors, emulated on a PC. Validated: installed and started in WinQEMU
+        /// (Alpine 3.25 on each, Windows 11 ARM64 unattended, FreeBSD ARM64). Experimental: the system publishes an installer for that
         /// processor and the machine is built as for a validated one, untried. A system on a processor it does not list is
         /// not offered at all.
         /// </summary>
@@ -164,7 +164,7 @@ namespace WinQEMU.Core.Models
             On("windows-11", GuestArchitecture.Aarch64, GuestOsSupport.Validated) with
             {
                 MemoryMb = 4096, DiskBus = DiskBus.Nvme, NicModel = NicModel.VirtioNet, CpuModel = "neoverse-n1",
-                Caveats = Windows11Caveat + " " + CoreText.GuestOsArm64Caveat,
+                Caveats = Windows11Caveat,
                 DownloadPage = "https://www.microsoft.com/software-download/windows11arm64",
             },
 
@@ -191,15 +191,17 @@ namespace WinQEMU.Core.Models
             Small(On("linux", GuestArchitecture.I386)),
 
             // On a PC the BSD model hides the hypervisor from FreeBSD; elsewhere, On gives the processor's own model.
-            On("freebsd", GuestArchitecture.Aarch64),
+            // ARM64: seen booting by Netris89 (pull request 7, 07/12/2026), once ARM64 machines got their own model.
+            On("freebsd", GuestArchitecture.Aarch64, GuestOsSupport.Validated),
             On("freebsd", GuestArchitecture.Riscv64),
 
-            // Not "BIOS and SATA, which almost any system can boot from": on a virt board it is UEFI and virtio.
-            On("other", GuestArchitecture.Aarch64) with { Caveats = CoreText.GuestOsArm64Caveat },
-            On("other", GuestArchitecture.Arm) with { Caveats = CoreText.GuestOsArm64Caveat },
-            On("other", GuestArchitecture.Riscv64) with { Caveats = CoreText.GuestOsArm64Caveat },
-            On("other", GuestArchitecture.Loongarch64) with { Caveats = CoreText.GuestOsArm64Caveat },
-            On("other", GuestArchitecture.I386) with { Caveats = CoreText.GuestOsArm64Caveat },
+            // Not "BIOS and SATA, which almost any system can boot from": on a virt board it is UEFI and virtio. Without
+            // the PC caveat (which systems to expect, and BIOS), true of none of them.
+            On("other", GuestArchitecture.Aarch64) with { Caveats = string.Empty },
+            On("other", GuestArchitecture.Arm) with { Caveats = string.Empty },
+            On("other", GuestArchitecture.Riscv64) with { Caveats = string.Empty },
+            On("other", GuestArchitecture.Loongarch64) with { Caveats = string.Empty },
+            On("other", GuestArchitecture.I386) with { Caveats = string.Empty },
         };
 
         /// <summary>The sizes of the profiles each emulated processor once had as "Linux ARMv7"…: 2 GB, 16 GB.</summary>
@@ -209,7 +211,8 @@ namespace WinQEMU.Core.Models
         /// <summary>
         /// <paramref name="key"/> on another processor. What a <c>virt</c> board lacks is replaced: UEFI (QEMU has no BIOS
         /// for it), virtio disk and card (no SATA, IDE or PC cards), the processor's own model (a PC model is unknown to its
-        /// emulator); and the warning that it is emulated.
+        /// emulator). Whether it is emulated is not the profile's to say: that depends on this PC (the wizard asks
+        /// QemuArgumentBuilder.ResolveAccelerator), and an ARM64 PC runs ARM64 natively.
         /// </summary>
         private static GuestOsProfile On(string key, GuestArchitecture architecture,
             GuestOsSupport support = GuestOsSupport.Experimental)
@@ -224,9 +227,6 @@ namespace WinQEMU.Core.Models
                 DiskBus = pc ? system.DiskBus : DiskBus.VirtioBlk,
                 NicModel = pc ? system.NicModel : NicModel.VirtioNet,
                 CpuModel = null,
-                Caveats = string.IsNullOrEmpty(system.Caveats)
-                    ? CoreText.GuestOsArm64Caveat
-                    : system.Caveats + " " + CoreText.GuestOsArm64Caveat,
             };
         }
 
@@ -245,8 +245,9 @@ namespace WinQEMU.Core.Models
         };
 
         /// <summary>
-        /// What the creation wizard lists until it has a processor list of its own: each system, followed by the former
-        /// per-processor profiles made from it, which carry their processor.
+        /// Each system, followed by the former per-processor profiles made from it, which carry their processor: what a
+        /// key alone finds (<see cref="Find(string)"/>). The creation wizard lists <see cref="Systems"/>, and the processors
+        /// of the one chosen (<see cref="ArchitecturesOf"/>).
         /// </summary>
         public static IReadOnlyList<GuestOsProfile> Profiles { get; } = Systems
             .SelectMany(system => FormerKeys.Where(f => f.System == system.Key)
@@ -278,7 +279,7 @@ namespace WinQEMU.Core.Models
             return ArchitecturesOf(former.System ?? named.Key).FirstOrDefault(p => p.Architecture == architecture) ?? named;
         }
 
-        /// <summary>The processors a system runs on, its first one first: what the wizard's processor list will offer.</summary>
+        /// <summary>The processors a system runs on, its first one first: what the wizard's processor list offers.</summary>
         public static IReadOnlyList<GuestOsProfile> ArchitecturesOf(string key) =>
             Systems.Concat(Variants)
                 .Where(p => string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase))

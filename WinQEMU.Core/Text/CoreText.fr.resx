@@ -9,7 +9,6 @@
   <data name="GuestOsVirtioCaveat" xml:space="preserve"><value>Windows n'embarque pas de pilote virtio. Le disque est donc en SATA, qui fonctionne sans pilote. Pour de meilleures performances, fournissez l'ISO virtio-win et repassez le disque en virtio après l'installation.</value></data>
   <data name="GuestOsWindows7Caveat" xml:space="preserve"><value>Ces versions ne gèrent pas l'UEFI de façon fiable sous QEMU : le microprogramme reste en BIOS et le disque en IDE.</value></data>
   <data name="GuestOsLinuxGeneric" xml:space="preserve"><value>Linux (générique)</value></data>
-  <data name="GuestOsArm64Caveat" xml:space="preserve"><value>Architecture différente de l'hôte : QEMU émulera le processeur (TCG), sans accélération matérielle. Comptez environ un ordre de grandeur de performances en moins.</value></data>
   <data name="GuestOsOther" xml:space="preserve"><value>Autre / inconnu</value></data>
   <data name="GuestOsOtherCaveat" xml:space="preserve"><value>Configuration prudente : BIOS et SATA, que pratiquement tout système sait démarrer.</value></data>
   <data name="SharedFolderReadOnly" xml:space="preserve"><value>Lecture seule</value></data>

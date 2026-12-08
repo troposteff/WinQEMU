@@ -112,7 +112,25 @@ public class GuestOsCatalogTests
     {
         var validated = GuestOsCatalog.Variants.Where(p => p.Support == GuestOsSupport.Validated)
             .Select(p => p.Key).Distinct().Order();
-        Assert.Equal(new[] { "alpine", "windows-11" }, validated);
+        Assert.Equal(new[] { "alpine", "freebsd", "windows-11" }, validated);
+    }
+
+    [Fact]
+    public void Freebsd_is_validated_on_arm64_only_off_the_pc()
+    {
+        // Seen booting on ARM64 by Netris89 (pull request 7); RISC-V untried.
+        Assert.Equal(GuestOsSupport.Experimental, GuestOsCatalog.Find("freebsd", GuestArchitecture.Riscv64)!.Support);
+        Assert.Equal(GuestOsSupport.Validated, GuestOsCatalog.Find("freebsd", GuestArchitecture.Aarch64)!.Support);
+    }
+
+    [Fact]
+    public void A_profile_never_says_it_is_emulated()
+    {
+        // Whether a processor is emulated depends on the PC (ARM64 runs natively on an ARM64 one): the wizard says it,
+        // so a variant keeps its system's caveats, and the "other" variants have none (the PC one speaks of BIOS).
+        foreach (var variant in GuestOsCatalog.Variants.Where(v => v.Key != "other" && v.Key != "windows-11"))
+            Assert.Equal(GuestOsCatalog.Find(variant.Key)!.Caveats, variant.Caveats);
+        Assert.All(GuestOsCatalog.Variants.Where(v => v.Key == "other"), v => Assert.Empty(v.Caveats));
     }
 
     [Theory]

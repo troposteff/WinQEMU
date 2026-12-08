@@ -291,4 +291,7 @@ Ne touchez pas au clavier pendant la saisie (quelques secondes). Si sudo demande
   <data name="QemuBlocked" xml:space="preserve"><value>Windows refuse d'exécuter QEMU (Smart App Control). Aucune machine virtuelle ne peut démarrer.</value></data>
   <data name="QemuBlockedTitle" xml:space="preserve"><value>QEMU bloqué par Windows</value></data>
   <data name="QemuBlockedAction" xml:space="preserve"><value>Que faire…</value></data>
+  <data name="InstallToolsWindowsArmNoAgent" xml:space="preserve"><value>Aucun agent invité ne répond, et sur Windows ARM WinQEMU ne sait pas le faire installer à la main : les installateurs du disque virtio-win sont faits pour les PC x64 (le paquet de l'agent échoue sur ARM, et les outils invités poseraient des pilotes x64).
+
+L'installation automatique de WinQEMU (case « Installation automatique » de l'assistant) pose seule les pilotes ARM64, l'agent et le presse-papiers. Une fois l'agent là, ce bouton complète ce qui manque.</value></data>
 </root>

@@ -144,4 +144,5 @@
   <data name="GuestSharesFolderIsLink" xml:space="preserve"><value>Le dossier des partages de l'invité ({0}) est un lien symbolique : rien n'y a été monté. Remplacez-le par un dossier ordinaire dans l'invité.</value></data>
   <data name="DeleteFolderIsLibrary" xml:space="preserve"><value>Les fichiers de {0} ne sont pas supprimés : son dossier ({1}) est celui de la bibliothèque, ou la racine d'un lecteur. Retirez-la de la liste, puis supprimez ses fichiers dans l'Explorateur.</value></data>
   <data name="DeleteFolderUsedByOther" xml:space="preserve"><value>Les fichiers de {0} ne sont pas supprimés : son dossier ({1}) contient aussi des fichiers de {2}, qui partiraient avec lui.</value></data>
+  <data name="GuestToolsNoArm64Clipboard" xml:space="preserve"><value>l'installateur de virtio-win ne contient aucun agent de presse-papiers pour Windows sur ARM</value></data>
 </root>

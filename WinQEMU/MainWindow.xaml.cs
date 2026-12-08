@@ -1256,6 +1256,21 @@ namespace WinQEMU
             var agentMissing = _viewModel.GuestToolsState == Core.Services.GuestToolsState.AgentMissing;
             var typed = _viewModel.InstallTypesInGuest;
 
+            if (windows && agentMissing && _viewModel.SelectedVm?.Architecture == Core.Models.GuestArchitecture.Aarch64)
+            {
+                // The disc's installers are x64: the agent's package rolls back on ARM, and the guest tools would put
+                // x64 drivers. Asking the user to run them, as for a PC, only led to a failure.
+                await ShowDialogAsync(new ContentDialog
+                {
+                    Title = ShellText.InstallToolsTitle,
+                    Content = DialogBody(ShellText.InstallToolsWindowsArmNoAgent),
+                    CloseButtonText = CommonText.Close,
+                    DefaultButton = ContentDialogButton.Close,
+                    XamlRoot = Content.XamlRoot
+                });
+                return;
+            }
+
             string? iso = null;
             if (windows)
             {

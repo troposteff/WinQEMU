@@ -245,7 +245,12 @@ Installer ne met à jour que vers plus haut.
   PC (« unable to find CPU model 'qemu64' ») et `-vga virtio` (« Virtio VGA not available »). Désormais le modèle de son
   processeur (un modèle de PC déjà enregistré est remplacé à la construction), `-vga none` et `virtio-gpu-pci` (`ramfb`
   pour « standard »), et un `usb-kbd` : `virt` n'a pas de clavier PS/2, et les touches de la console, envoyées par QMP,
-  n'arrivaient nulle part. **Vérifié dans l'app sur les cinq nouveaux** avec les ISO Alpine 3.25 (`E:\ISO`, machines
+  n'arrivaient nulle part. **Changer le disque à chaud** (`VmSession.ChangeCdromAsync`, 08/12/2026) : le lecteur y est un
+  `usb-storage`, qui confie le disque à un lecteur SCSI à lui (`…/cd0-dev/cd0-dev.0/legacy[0]`) ; visé par `cd0-dev`,
+  tout changement échouait (« Device does not have a block device backend », bandeau d'erreur pendant « Installer les outils
+  invités »). Le lecteur est celui que nomme `query-block` (`DriveHolder`), sur toutes les cartes ; testé contre un vrai
+  qemu-system-aarch64 (`ArmOpticalDriveTests`), vérifié dans l'app sur Windows 11 ARM (Insérer, dans les deux sens).
+  **Vérifié dans l'app sur les cinq nouveaux** avec les ISO Alpine 3.25 (`E:\ISO`, machines
   `E:\VMs\Alpine …`) : firmware, noyau et invite de connexion (2 à 5 min sous TCG), image à la taille du panneau, `root`
   tapé par `input-send-event` (scancodes, comme la console) et session ouverte ; ARM64 avec le modèle de PC enregistré.
   Souris (`usb-tablet`) non essayée : pas de bureau dans ces ISO.
@@ -262,8 +267,22 @@ Installer ne met à jour que vers plus haut.
   for event: 103 », `Panther\UnattendGC\setupact.log`) : Windows le déclare en échec, redémarre sur « Why did my PC
   restart? » (Next le relance, qui passe) et **efface l'ouverture de session automatique** : la session a été ouverte à la
   main. D'où l'agent d'une installation attendu tant que la machine tourne (`PrepareGuestDisplayAsync` abandonnait après
-  ~26 min, et la machine restait « en installation »). Non fait : « Installer les outils invités » d'un Windows ARM déjà
-  installé (insère l'ISO, l'utilisateur lancerait l'installateur x64).
+  ~26 min, et la machine restait « en installation »).
+- **Outils invités d'un Windows ARM** (`GuestTools.WindowsArm64Tools`, 08/12/2026, dans le bouton comme à la première
+  session) : l'installateur de virtio-win est x64 et poserait des pilotes x64 ; pilotes `\w11\ARM64` par `pnputil`, et
+  **l'agent du presse-papiers x64** (le seul publié, que Windows ARM émule ; vu marcher) tiré de l'installateur, un bundle
+  WiX Burn. **Pas par son `/layout`**, qui ne recopie que l'exécutable (0.1.302, essayé) : les paquets sont un cabinet collé
+  au programme, situé par la section `.wixburn` (taille du programme, puis de chaque conteneur), sorti par `expand.exe`,
+  noms `a0`, `a1`… : le bon reconnu par son nom de produit (« Spice Agent… ») et sa plateforme (`x64`). **ARM64 lu dans le
+  registre** (`WindowsArm64Condition`) : l'agent, x64 émulé, fait voir `PROCESSOR_ARCHITECTURE=AMD64` à ce qu'il lance.
+  **Sans agent, rien à faire à la main** (le paquet de l'agent échoue sur ARM) : le dialogue le dit et renvoie à
+  l'installation automatique, au lieu des deux installateurs x64 donnés pour un PC. **Vérification des outils d'un invité
+  Windows : 5 min** au lieu de 60 s (sous TCG, le PowerShell x64 émulé de l'agent ne répondait pas en 60 s : état
+  « inconnu », pas de bouton). **Vérifié dans l'app** (`E:\VMs\Windows 11 ARM`, TCG, agent du presse-papiers retiré) :
+  « virtio-win's guest tools is missing » 2 min après le démarrage, bouton, « Guest tools: installed » 5 min 30 plus tard,
+  service `spice-agent` en marche et canal du presse-papiers connecté. Non vérifiés : un copier-coller (aucune session
+  ouverte dans l'invité), le dialogue sans agent. Sous TCG, le programme du glisser hors de l'invité ne se compile pas non
+  plus en 120 s.
 - **Système et processeur séparés** (stratégie validée avec l'utilisateur le 07/12/2026, en réponse à la PR 7 de Netris89) :
   un profil par couple système × processeur. `GuestOsCatalog.Systems` (chacun sur x86-64), `Variants` (les autres
   processeurs, faits par `On` : UEFI, virtio et modèle du processeur sur une carte `virt`), niveau `GuestOsSupport` :

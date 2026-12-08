@@ -156,6 +156,50 @@ public sealed class GuestToolsTests : IDisposable
         Assert.Equal(newer, GuestTools.FindVirtioWinIso(Path.Combine(_folder, "gone.iso"), Array.Empty<VmConfig>(), downloads));
     }
 
+    [Fact]
+    public void Windows_on_ARM_is_known_by_the_registry_not_by_what_the_emulated_agent_starts()
+    {
+        // The agent is x64, emulated on ARM: a PowerShell it started read PROCESSOR_ARCHITECTURE=AMD64, and virtio-win's
+        // x64 installer would have put x64 drivers.
+        foreach (var script in new[] { GuestTools.WindowsToolsScript, WindowsUnattendedSetup.FirstLogonScript })
+        {
+            Assert.Contains(GuestTools.WindowsArm64Condition, script);
+            Assert.DoesNotContain("$env:PROCESSOR_ARCHITECTURE", script);
+            Assert.Contains("pnputil.exe /add-driver", script);
+            Assert.Contains("'Spice Agent*'", script);
+        }
+
+        // This PC is x64: the condition must read false here, as it reads true on an ARM64 Windows.
+        Assert.Equal("pc", RunPowerShell($"if ({GuestTools.WindowsArm64Condition}) {{ 'arm' }} else {{ 'pc' }}"));
+    }
+
+    [Fact]
+    public void The_Windows_scripts_parse_with_ARM64s_part_put_in()
+    {
+        foreach (var script in new[] { GuestTools.WindowsToolsScript, WindowsUnattendedSetup.FirstLogonScript })
+        {
+            var file = Path.Combine(_folder, "script.ps1");
+            File.WriteAllText(file, script, new System.Text.UTF8Encoding(true));
+            var check = $"$errors = $null; [Management.Automation.Language.Parser]::ParseFile('{file}', [ref]$null, [ref]$errors) | Out-Null; " +
+                "$errors | ForEach-Object { $_.Message }; $errors.Count";
+            Assert.Equal("0", RunPowerShell(check));
+        }
+    }
+
+    private static string RunPowerShell(string script)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo("powershell.exe",
+            "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)))
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute = false
+        };
+        using var process = System.Diagnostics.Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit();
+        return output;
+    }
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr LoadKeyboardLayout(string id, uint flags);
 

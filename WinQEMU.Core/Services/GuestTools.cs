@@ -50,11 +50,88 @@ namespace WinQEMU.Core.Services
         public static readonly TimeSpan AgentWait = TimeSpan.FromMinutes(3);
 
         /// <summary>
-        /// Run by the agent as SYSTEM: trusts Red Hat's publisher (from a driver catalog's signature, as the
-        /// unattended installation does), then installs virtio-win's guest tools without a question. Exit 30:
-        /// no virtio-win drive.
+        /// Whether Windows runs on ARM64, in a PowerShell condition. Not $env:PROCESSOR_ARCHITECTURE: the guest agent
+        /// exists for x64 only and runs emulated, and what it starts reads "AMD64" there; the machine's own value is in
+        /// the registry.
         /// </summary>
-        public const string WindowsToolsScript = """
+        public const string WindowsArm64Condition =
+            @"(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE -eq 'ARM64'";
+
+        /// <summary>
+        /// PowerShell for Windows on ARM, with $root the virtio-win drive: what virtio-win-guest-tools.exe would install,
+        /// for ARM64. Sets $code: msiexec's, or 32 when the installer holds no clipboard agent.
+        /// </summary>
+        /// <remarks>
+        /// The installer is x64 and would put x64 drivers on an ARM64 Windows: the ARM64 drivers are added one by one by
+        /// pnputil. The clipboard agent (spice-vdagent) exists for x64 only, which Windows on ARM runs emulated, like the
+        /// guest agent; it is taken out of the installer, a WiX Burn bundle. Not by its "/layout", which only copied the
+        /// bundle itself (virtio-win 0.1.302): its packages are a cabinet appended to the program, whose place the
+        /// ".wixburn" section gives (the program's size, then each container's: the interface's, then the packages').
+        /// The cabinet names them a0, a1…: the clipboard agent is found by its product name and platform. Seen running on
+        /// Windows 11 ARM64, 0.10.0-5.
+        /// </remarks>
+        public const string WindowsArm64Tools = """
+            Get-ChildItem $root -Recurse -Filter *.inf | Where-Object { $_.FullName -match '\\w11\\ARM64\\' } |
+                ForEach-Object { pnputil.exe /add-driver $_.FullName /install | Out-Null }
+            $code = 32
+            $layout = Join-Path ([IO.Path]::GetTempPath()) ('winqemu-' + [guid]::NewGuid())
+            New-Item $layout -ItemType Directory -Force | Out-Null
+            $bundle = [IO.File]::OpenRead((Join-Path $root 'virtio-win-guest-tools.exe'))
+            try {
+                $reader = New-Object IO.BinaryReader($bundle)
+                $bundle.Position = 0x3C; $pe = $reader.ReadInt32()
+                $bundle.Position = $pe + 6; $sections = $reader.ReadUInt16()
+                $bundle.Position = $pe + 20; $table = $pe + 24 + $reader.ReadUInt16()
+                for ($i = 0; $i -lt $sections; $i++) {
+                    $bundle.Position = $table + 40 * $i
+                    if ([Text.Encoding]::ASCII.GetString($reader.ReadBytes(8)).TrimEnd([char]0) -ne '.wixburn') { continue }
+                    $bundle.Position = $table + 40 * $i + 20; $bundle.Position = $reader.ReadUInt32()
+                    if ($reader.ReadUInt32() -ne 0x00f14300) { break }
+                    $null = $reader.ReadBytes(20); $stub = $reader.ReadUInt32(); $null = $reader.ReadBytes(16)
+                    if ($reader.ReadUInt32() -lt 2) { break }
+                    $interface = $reader.ReadUInt32(); $left = [long]$reader.ReadUInt32()
+                    $bundle.Position = $stub + $interface
+                    $cabinet = [IO.File]::Create((Join-Path $layout 'packages.cab'))
+                    $buffer = New-Object byte[] 1048576
+                    while ($left -gt 0) {
+                        $read = $bundle.Read($buffer, 0, [Math]::Min($buffer.Length, $left))
+                        if ($read -le 0) { break }
+                        $cabinet.Write($buffer, 0, $read); $left -= $read
+                    }
+                    $cabinet.Close()
+                    expand.exe (Join-Path $layout 'packages.cab') -F:* $layout | Out-Null
+                    break
+                }
+            } catch {
+            } finally { $bundle.Close() }
+            $installer = New-Object -ComObject WindowsInstaller.Installer
+            foreach ($package in Get-ChildItem $layout -File -ErrorAction SilentlyContinue) {
+                try {
+                    $database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($package.FullName, 0))
+                    $summary = $database.GetType().InvokeMember('SummaryInformation', 'GetProperty', $null, $database, $null)
+                    $platform = $summary.GetType().InvokeMember('Property', 'GetProperty', $null, $summary, @(7))
+                    $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @("SELECT Value FROM Property WHERE Property='ProductName'"))
+                    $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
+                    $record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)
+                    $name = $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, @(1))
+                    $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
+                    $database = $view = $record = $summary = $null
+                    [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+                } catch { continue }
+                if ($name -like 'Spice Agent*' -and $platform -like 'x64;*') {
+                    $code = (Start-Process msiexec.exe -ArgumentList '/i', "`"$($package.FullName)`"", '/qn', '/norestart' -Wait -PassThru).ExitCode
+                    break
+                }
+            }
+            Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue
+            """;
+
+        /// <summary>
+        /// Run by the agent as SYSTEM: trusts Red Hat's publisher (from a driver catalog's signature, as the
+        /// unattended installation does), then installs virtio-win's guest tools without a question (on ARM64,
+        /// <see cref="WindowsArm64Tools"/>). Exit 30: no virtio-win drive; 32: no clipboard agent for ARM64.
+        /// </summary>
+        public static readonly string WindowsToolsScript = """
             $ProgressPreference = 'SilentlyContinue'
             # A drive of the virtual machine (QEMU's DVD drive, where WinQEMU inserted the ISO), never any drive: a user of
             # the guest could letter a USB stick or a mounted ISO ("Microsoft Virtual DVD-ROM") first, and have SYSTEM run
@@ -72,9 +149,14 @@ namespace WinQEMU.Core.Services
                 break
               }
             }
+            if ({ARM64}) {
+                {ARM64_TOOLS}
+                exit $code
+            }
             $process = Start-Process (Join-Path $root 'virtio-win-guest-tools.exe') -ArgumentList '/install', '/quiet', '/norestart' -Wait -PassThru
             exit $process.ExitCode
-            """;
+            """.Replace("{ARM64}", WindowsArm64Condition, StringComparison.Ordinal)
+            .Replace("{ARM64_TOOLS}", WindowsArm64Tools, StringComparison.Ordinal);
 
         /// <summary>
         /// Typed in a terminal of the guest: the agent and the clipboard agent from whichever package manager
@@ -202,11 +284,13 @@ namespace WinQEMU.Core.Services
             GuestExecResult result;
             if (windowsGuest)
             {
-                // spice-agent is the service virtio-win's guest tools install (seen on Windows 11 with 0.1.262).
+                // spice-agent is the service virtio-win's guest tools install (seen on Windows 11 with 0.1.262). Five
+                // minutes: Windows 11 ARM64 under TCG, which runs the agent's x64 PowerShell emulated, was still starting
+                // it after 60 s (08/12/2026), and the tools stayed "unknown", with no button to install them.
                 var script = "if (Get-Service spice-agent -ErrorAction SilentlyContinue) { 'present' }";
                 result = await agent.RunAsync("powershell.exe",
                     new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) },
-                    null, TimeSpan.FromSeconds(60), cancellationToken).ConfigureAwait(false);
+                    null, TimeSpan.FromMinutes(5), cancellationToken).ConfigureAwait(false);
             }
             else
             {
@@ -258,6 +342,7 @@ namespace WinQEMU.Core.Services
         public static string Explain(GuestExecResult result) => result.ExitCode switch
         {
             30 => CoreText.GuestToolsNoVirtioDrive,
+            32 => CoreText.GuestToolsNoArm64Clipboard,
             31 => CoreText.GuestToolsNoPackageManager,
             3010 => CoreText.GuestToolsRestartNeeded,
             _ => $"code {result.ExitCode} {result.Error.Trim()}".Trim()

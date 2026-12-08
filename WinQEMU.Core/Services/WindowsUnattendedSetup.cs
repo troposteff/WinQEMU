@@ -227,7 +227,7 @@ namespace WinQEMU.Core.Services
         /// the virtio-win drive when there is one. Red Hat's publisher is trusted first, or every driver
         /// stops to ask "Installer ce logiciel de périphérique ?".
         /// </summary>
-        public const string FirstLogonScript = """
+        public static readonly string FirstLogonScript = """
             # Written by WinQEMU: completes an unattended installation at the first logon.
             $log = "$env:ProgramData\WinQEMU\setup.log"
             New-Item (Split-Path $log) -ItemType Directory -Force | Out-Null
@@ -246,17 +246,17 @@ namespace WinQEMU.Core.Services
                         break
                     }
                 }
-                if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
-                    # virtio-win's installer is x64 and would install x64 drivers: the ARM64 ones, by pnputil. The guest
-                    # agent exists for x64 only, which Windows on ARM runs emulated; the port it talks through is the
-                    # ARM64 vioserial driver's.
-                    Get-ChildItem $root -Recurse -Filter *.inf | Where-Object { $_.FullName -match '\\w11\\ARM64\\' } |
-                        ForEach-Object { pnputil.exe /add-driver $_.FullName /install }
+                $arm64 = {ARM64}
+                if ($arm64) {
+                    # virtio-win's installer is x64: the ARM64 drivers, and its x64 clipboard agent (GuestTools.WindowsArm64Tools).
+                    # The guest agent exists for x64 only too, which Windows on ARM runs emulated; the port it talks
+                    # through is the ARM64 vioserial driver's.
+                    {ARM64_TOOLS}
                 } else {
                     Start-Process (Join-Path $root 'virtio-win-guest-tools.exe') -ArgumentList '/install', '/quiet', '/norestart' -Wait
                 }
                 $agent = Join-Path $root 'guest-agent\qemu-ga-x86_64.msi'
-                if ((Test-Path $agent) -and $env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
+                if ((Test-Path $agent) -and $arm64) {
                     # The package registers its VSS provider (an x64 DLL) through rundll32, which is ARM64 here and cannot
                     # load it: error 1722, the whole package rolled back (1603), no agent. Its files are taken out of it
                     # and the service made by hand; only the VSS provider (quiescing for snapshots) is missing.
@@ -277,7 +277,8 @@ namespace WinQEMU.Core.Services
                 Write-Output 'No virtio-win drive: drivers and guest agent not installed.'
             }
             Stop-Transcript | Out-Null
-            """;
+            """.Replace("{ARM64}", GuestTools.WindowsArm64Condition, StringComparison.Ordinal)
+            .Replace("{ARM64_TOOLS}", GuestTools.WindowsArm64Tools, StringComparison.Ordinal);
 
         /// <summary>This PC's keyboard as Windows Setup writes it: "040c:0000040c" for French AZERTY.</summary>
         private static string HostInputLocale()

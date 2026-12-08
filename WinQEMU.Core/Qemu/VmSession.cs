@@ -671,9 +671,18 @@ namespace WinQEMU.Core.Qemu
             }, cancellationToken);
         }
 
-        /// <summary>Ejects or swaps the medium in the primary optical drive while the VM runs.</summary>
         /// <summary>
-        /// Swaps the medium in the primary optical drive of a running machine.
+        /// The device (qdev id or QOM path) that holds a drive, from query-block's answer; null when the drive is not
+        /// listed or names no device.
+        /// </summary>
+        public static string? DriveHolder(JsonNode? queryBlock, string drive) =>
+            (queryBlock as JsonArray)?
+                .FirstOrDefault(b => (string?)b?["device"] == drive)?["qdev"]?.GetValue<string>() is { Length: > 0 } qdev
+                ? qdev
+                : null;
+
+        /// <summary>
+        /// Ejects or swaps the medium in the primary optical drive of a running machine.
         /// </summary>
         /// <remarks>
         /// Addressed through the drive's qdev id, obtained from the argument builder so the two cannot
@@ -682,11 +691,19 @@ namespace WinQEMU.Core.Qemu
         ///
         /// Structured QMP rather than the human monitor: an unknown id then comes back as an error
         /// instead of a line of prose that would have to be parsed to notice nothing happened.
+        ///
+        /// The device holding the drive is the one query-block names. On a 'virt' board the drive is given to
+        /// usb-storage, which hands it to a SCSI drive of its own ("/machine/peripheral/cd0-dev/cd0-dev.0/legacy[0]"):
+        /// addressed by its qdev id, every change of an ARM machine's disc failed with "Device does not have a block
+        /// device backend" (seen through "Install guest tools" on Windows 11 ARM, 08/12/2026). On a PC it is the
+        /// ide-cd itself.
         /// </remarks>
         public async Task ChangeCdromAsync(string? isoPath, CancellationToken cancellationToken = default)
         {
             var qmp = RequireQmp();
             var deviceId = QemuArgumentBuilder.DeviceIdFor(QemuArgumentBuilder.PrimaryCdId);
+            var blocks = await qmp.ExecuteAsync("query-block", null, cancellationToken).ConfigureAwait(false);
+            deviceId = DriveHolder(blocks, QemuArgumentBuilder.PrimaryCdId) ?? deviceId;
 
             if (string.IsNullOrWhiteSpace(isoPath))
             {

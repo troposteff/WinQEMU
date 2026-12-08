@@ -144,4 +144,5 @@
   <data name="GuestSharesFolderIsLink" xml:space="preserve"><value>The guest's shared folders folder ({0}) is a symbolic link: nothing was mounted on it. Replace it with an ordinary folder in the guest.</value></data>
   <data name="DeleteFolderIsLibrary" xml:space="preserve"><value>The files of {0} are not deleted: its folder ({1}) is the library's, or a drive's root. Remove it from the list, then delete its files in the Explorer.</value></data>
   <data name="DeleteFolderUsedByOther" xml:space="preserve"><value>The files of {0} are not deleted: its folder ({1}) also holds files of {2}, which would go with it.</value></data>
+  <data name="GuestToolsNoArm64Clipboard" xml:space="preserve"><value>virtio-win's installer holds no clipboard agent for Windows on ARM</value></data>
 </root>

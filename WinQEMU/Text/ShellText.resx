@@ -291,4 +291,7 @@ Do not touch the keyboard while it types (a few seconds). If sudo asks for your 
   <data name="QemuBlocked" xml:space="preserve"><value>Windows refuses to run QEMU (Smart App Control). No virtual machine can start.</value></data>
   <data name="QemuBlockedTitle" xml:space="preserve"><value>QEMU blocked by Windows</value></data>
   <data name="QemuBlockedAction" xml:space="preserve"><value>What to do…</value></data>
+  <data name="InstallToolsWindowsArmNoAgent" xml:space="preserve"><value>No guest agent answers, and on Windows on ARM WinQEMU cannot have it installed by hand: the installers on the virtio-win disc are made for x64 PCs (the agent's package fails on ARM, and the guest tools would put x64 drivers).
+
+WinQEMU's unattended installation (the wizard's “Unattended installation” box) installs the ARM64 drivers, the agent and the clipboard on its own. Once the agent answers, this button completes what is missing.</value></data>
 </root>

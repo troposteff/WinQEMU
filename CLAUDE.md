@@ -280,9 +280,10 @@ Installer ne met à jour que vers plus haut.
   Windows : 5 min** au lieu de 60 s (sous TCG, le PowerShell x64 émulé de l'agent ne répondait pas en 60 s : état
   « inconnu », pas de bouton). **Vérifié dans l'app** (`E:\VMs\Windows 11 ARM`, TCG, agent du presse-papiers retiré) :
   « virtio-win's guest tools is missing » 2 min après le démarrage, bouton, « Guest tools: installed » 5 min 30 plus tard,
-  service `spice-agent` en marche et canal du presse-papiers connecté. Non vérifiés : un copier-coller (aucune session
-  ouverte dans l'invité), le dialogue sans agent. Sous TCG, le programme du glisser hors de l'invité ne se compile pas non
-  plus en 120 s.
+  service `spice-agent` en marche et canal du presse-papiers connecté. **Copier-coller vérifié (08/12/2026)**, session
+  ouverte dans l'invité : texte accentué copié sur ce PC relu dans le presse-papiers de l'invité, et l'inverse (lu et posé
+  dans la session de l'utilisateur par une tâche planifiée lancée par l'agent). Non vérifié : le dialogue sans agent. Sous
+  TCG, le programme du glisser hors de l'invité ne se compile pas non plus en 120 s.
 - **Système et processeur séparés** (stratégie validée avec l'utilisateur le 07/12/2026, en réponse à la PR 7 de Netris89) :
   un profil par couple système × processeur. `GuestOsCatalog.Systems` (chacun sur x86-64), `Variants` (les autres
   processeurs, faits par `On` : UEFI, virtio et modèle du processeur sur une carte `virt`), niveau `GuestOsSupport` :

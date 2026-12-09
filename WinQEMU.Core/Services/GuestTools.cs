@@ -50,6 +50,16 @@ namespace WinQEMU.Core.Services
         public static readonly TimeSpan AgentWait = TimeSpan.FromMinutes(3);
 
         /// <summary>
+        /// The same for an emulated machine (TCG): Windows 11 on ARM, cold-booted after a guest reboot, had its agent
+        /// answer after about 6 min, and was said to have no agent at 3 min (08/12/2026). Seen once a guest reboot
+        /// started a new QEMU process, and with it a new check, under TCG as under WHPX.
+        /// </summary>
+        public static readonly TimeSpan EmulatedAgentWait = TimeSpan.FromMinutes(10);
+
+        /// <summary>How long the agent of <paramref name="session"/> may take to answer after a start.</summary>
+        public static TimeSpan AgentWaitFor(Qemu.VmSession session) => session.IsEmulated ? EmulatedAgentWait : AgentWait;
+
+        /// <summary>
         /// Whether Windows runs on ARM64, in a PowerShell condition. Not $env:PROCESSOR_ARCHITECTURE: the guest agent
         /// exists for x64 only and runs emulated, and what it starts reads "AMD64" there; the machine's own value is in
         /// the registry.

@@ -14,7 +14,7 @@ namespace WinQEMU.ViewModels
         /// <summary>
         /// Restarts the guest cleanly, as its own Restart would: programs closed, files saved. Through the guest agent
         /// (guest-shutdown, mode reboot) when it answers; without one, nothing in QEMU asks a guest to reboot, so the ACPI
-        /// power button, then a start once the guest is off. A UEFI guest's reboot is a cold restart of QEMU, as always
+        /// power button, then a start once the guest is off. A guest's reboot is a cold restart of QEMU, as always
         /// (VmSession, guest-reset). Returns what to tell the user, or null.
         /// </summary>
         public async Task<string?> RestartAsync()

@@ -432,7 +432,10 @@ namespace WinQEMU.Core.Qemu
         /// memory snapshots are unavailable whenever hardware acceleration is in use. This is a
         /// platform limitation, not something the application can work around.
         /// </summary>
-        public bool SupportsMemorySnapshots =>
+        public bool SupportsMemorySnapshots => IsEmulated;
+
+        /// <summary>Whether the guest runs emulated (TCG), roughly ten times slower than under WHPX.</summary>
+        public bool IsEmulated =>
             QemuArgumentBuilder.ResolveAccelerator(Config, _installation) == AcceleratorType.Tcg;
 
         /// <summary>
@@ -1293,8 +1296,9 @@ namespace WinQEMU.Core.Qemu
                     // Going for good: no longer a request the guest might ignore.
                     Interlocked.Increment(ref _shutdownRequest);
 
-                    // Under WHPX a reboot is turned into a shutdown (-action reboot=shutdown), because
-                    // an in-place reset never comes back from UEFI firmware. The reason tells the two
+                    // A reboot is turned into a shutdown (-action reboot=shutdown): under WHPX an in-place
+                    // reset never comes back from UEFI firmware, and the shell's once-per-process work
+                    // must be done again for the rebooted guest under any accelerator. The reason tells the two
                     // apart: "guest-reset" when the guest reboots, "host-qmp-system-reset" for the
                     // reset button. Either way the process is started again once it has exited.
                     var reason = e.Data?["reason"]?.GetValue<string>();

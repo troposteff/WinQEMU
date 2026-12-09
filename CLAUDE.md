@@ -1771,8 +1771,11 @@ Chacun a coûté du temps ; les commentaires du code donnent le détail.
     mode part à chaque activation d'une souris, même sans changement. Sans tablette, pas d'état absolu à quitter : rien.
   - Mesuré sur une copie `-snapshot`, ligne de WinQEMU (tablette USB, SDL) : 3 blocages sur 3 vers 58 s ; `vmport=off` :
     2 passages sur 2 jusqu'au bureau. Les effets attribués plus tôt aux options CET ou à `kernel-irqchip` n'en sont pas :
-    ce sont des variations de chronologie. **Probablement pas propre à AMD** (dépend du pilote vmmouse de l'invité) ; non
-    vérifié sur Intel.
+    ce sont des variations de chronologie. **Pas propre à AMD** (dépend du pilote vmmouse de l'invité) : **vu aussi sur
+    Intel** (Core Ultra 7 155H, 09/12/2026, même openSUSE Tumbleweed KDE en `-snapshot`, ligne de WinQEMU, QEMU 11.1.0,
+    WHPX). Sans `vmport=off`, 2 blocages sur 2, environ 5 s après que la tablette est devenue la souris courante (26,5 s
+    et 64 s) : QMP muet, fenêtre déclarée figée, plus aucun temps CPU, **dès l'écran de connexion SDDM** et non à
+    l'ouverture de session ; avec `vmport=off`, session KDE ouverte, QEMU qui répond encore à 179 s.
   - **Autre chemin, non couvert** (WinQEMU n'utilise pas ce périphérique) : `virtio-tablet-pci` activée par l'invité fait
     passer en absolu depuis le vCPU, et `absolute_mouse_grab` change le titre **si la fenêtre SDL a le focus** et que le
     pointeur y est (QEMU seul, fenêtre de premier plan : bloqué à 50 s).

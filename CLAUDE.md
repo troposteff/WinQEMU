@@ -1158,6 +1158,14 @@ Carte `intel-hda` jouée par la sortie **DirectSound** de QEMU (`-audiodev dsoun
 SDL, l'autre sortie de ce build, garde une session audio ouverte dès le démarrage, invité muet ou non ; DirectSound
 n'en ouvre une qu'au premier son de l'invité. Ce build n'a ni `virtio-snd` ni WASAPI.
 
+- **Sortie SDL quand Windows refuse la capture** (`HostAudio.CanCapture`, sondé une fois par exécution de WinQEMU ;
+  2026.1.2, 02/11/2026) : la sortie DirectSound de QEMU 11 ouvre aussi la capture à son démarrage et **QEMU s'arrête**
+  si Windows la refuse (« Could not initialize DirectSoundCapture », code 1), micro demandé ou non. Vu avec la version
+  du Store, sur un PC sans micro ou au micro refusé au paquet : aucune machine avec son ne démarrait. SDL n'ouvre pas de
+  capture pour une carte en sortie seule ; il garde en revanche sa session audio ouverte dès le démarrage (ci-dessus).
+  **Le PC de développement est dans ce cas** (aucun périphérique d'entrée, accès au micro jamais accordé au paquet,
+  relu le 09/12/2026) : ses machines jouent par SDL, `-audiodev sdl` dans leur ligne de commande.
+
 - **Micro sur demande** (`VmConfig.EnableMicrophone`) : `hda-output` par défaut, `hda-duplex` (entrée ligne alimentée
   par le micro de ce PC) si coché. Avant, toute VM avec son recevait le micro. QEMU tourne au nom du paquet : capacité
   `microphone` déclarée dans le manifeste.

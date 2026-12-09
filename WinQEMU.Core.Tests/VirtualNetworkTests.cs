@@ -161,7 +161,9 @@ public class VirtualNetworkTests
         await stream.WriteAsync(message);
     }
 
-    private static async Task<byte[]?> ReceiveAsync(Stream stream, int milliseconds = 2000)
+    // Long by default: every call without a delay expects a frame, so only a failure waits it out. At 2 s, the DHCP
+    // offer missed it once on a loaded CI runner (09/12/2026), the switch having lost nothing.
+    private static async Task<byte[]?> ReceiveAsync(Stream stream, int milliseconds = 15000)
     {
         using var timeout = new CancellationTokenSource(milliseconds);
         try
@@ -180,8 +182,10 @@ public class VirtualNetworkTests
 
     private static async Task WaitForPortsAsync(VirtualSwitch network, int count)
     {
-        for (var i = 0; i < 50 && network.ConnectedPorts < count; i++)
+        // A broadcast sent before a port is accepted never reaches it: wait for all of them, and say so if they never come.
+        for (var i = 0; i < 500 && network.ConnectedPorts < count; i++)
             await Task.Delay(20);
+        Assert.Equal(count, network.ConnectedPorts);
     }
 
     [Fact]

@@ -50,8 +50,17 @@ namespace WinQEMU
             InitializeHangWatch();
             ConsoleHost.PreferredSizeChanged += _viewModel.RequestGuestResolution;
             // The summary and the console view share one place; the console panel is that place less the console's bar.
+            // With the console view shown (another machine's console on screen), the panel is the host itself: a machine
+            // started then in the background got no size at all, and Xfce opened its session at 668 x 559 for good.
             ConsoleHost.HiddenPanelSize = () =>
             {
+                if (ConsoleView.Visibility == Visibility.Visible)
+                {
+                    if (ConsoleHost.XamlRoot is not { } hostRoot || ConsoleHost.ActualWidth <= 0 || ConsoleHost.ActualHeight <= 0)
+                        return null;
+                    var hostScale = hostRoot.RasterizationScale;
+                    return ((int)Math.Round(ConsoleHost.ActualWidth * hostScale), (int)Math.Round(ConsoleHost.ActualHeight * hostScale));
+                }
                 if (SummaryView.Visibility != Visibility.Visible || SummaryView.XamlRoot is not { } root
                     || SummaryView.ActualWidth <= 0)
                     return null;
@@ -60,6 +69,7 @@ namespace WinQEMU
                 return height <= 0 ? null : ((int)Math.Round(SummaryView.ActualWidth * scale), (int)Math.Round(height * scale));
             };
             SummaryView.SizeChanged += (_, _) => ConsoleHost.FitHiddenConsoles();
+            ConsoleHost.SizeChanged += (_, _) => ConsoleHost.FitHiddenConsoles();
 
             // Keep the newest QEMU output in view without stealing focus.
             _viewModel.LogUpdated += OnLogUpdated;

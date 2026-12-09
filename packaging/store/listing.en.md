@@ -36,11 +36,11 @@ A Windows interface over QEMU: create, run and manage virtual machines with hard
 
 ## What's new in this version
 
-Copied and moved libraries. A machine copied to another folder with a snapshot taken while it ran now reads only its own disks: before, merging or deleting that snapshot on the copy could write into the original machine's disk. A library moved to another drive starts again.
+More guest processors. Besides x86-64, machines can now run i386, ARM64, ARMv7, RISC-V 64 and LoongArch64 guests, emulated on a PC. The creation wizard asks for the system, then its processor. Windows 11 on ARM64 installs unattended, with its drivers and guest tools.
 
-Steadier: an error in a background task or in a window event no longer closes WinQEMU, and with it every running machine; it is shown in the error bar instead. Disk operations no longer fail now and then while reading qemu-img's answer.
+New machines get a processor at the x86-64-v3 level, which Rocky Linux, AlmaLinux and CentOS Stream 10 require; FreeBSD, pfSense and OPNsense get a model that suits them. A guest can no longer put itself to sleep and never wake up. When Windows shuts down, the guests are now shut down properly before it goes on.
 
-When Smart App Control blocks QEMU, WinQEMU now says so and explains it, instead of reporting that QEMU cannot be found.
+Also: a QEMU blocked by Smart App Control is reported at once; a QEMU missing SDL3.dll is detected without an error box; an embedded console no longer turns black after switching to Remote Desktop; a machine started in the background opens at the console's size; the guest tools command can be typed again; dragging files out of a guest works with swapped mouse buttons; the machine name is selected when the creation wizard opens.
 
 ## Product features
 

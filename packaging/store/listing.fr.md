@@ -36,11 +36,11 @@ Une interface Windows au-dessus de QEMU : créez, lancez et gérez des machines 
 
 ## Nouveautés de cette version
 
-Bibliothèques copiées et déplacées. Une machine copiée dans un autre dossier, avec un instantané pris pendant qu'elle tournait, ne lit plus que ses propres disques : jusqu'ici, fusionner ou supprimer cet instantané sur la copie pouvait écrire dans le disque de la machine d'origine. Une bibliothèque déplacée sur un autre lecteur redémarre.
+Plus de processeurs invités. En plus de x86-64, les machines peuvent faire tourner des invités i386, ARM64, ARMv7, RISC-V 64 et LoongArch64, émulés sur un PC. L'assistant de création demande le système, puis son processeur. Windows 11 ARM64 s'installe automatiquement, avec ses pilotes et ses outils invités.
 
-Plus stable : une erreur dans une tâche de fond ou un événement de fenêtre ne ferme plus WinQEMU, ni donc les machines en marche ; elle s'affiche dans la barre d'erreur. Les opérations sur les disques n'échouent plus de temps en temps en lisant la réponse de qemu-img.
+Les nouvelles machines reçoivent un processeur de niveau x86-64-v3, qu'exigent Rocky Linux, AlmaLinux et CentOS Stream 10 ; FreeBSD, pfSense et OPNsense reçoivent un modèle qui leur convient. Un invité ne peut plus se mettre en veille sans jamais se réveiller. Quand Windows s'arrête, les invités sont désormais arrêtés proprement avant qu'il continue.
 
-Quand Smart App Control bloque QEMU, WinQEMU le dit et l'explique, au lieu d'annoncer que QEMU est introuvable.
+Aussi : un QEMU bloqué par Smart App Control est signalé aussitôt ; un QEMU auquel manque SDL3.dll est reconnu sans boîte d'erreur ; une console intégrée ne devient plus noire après un passage au Bureau à distance ; une machine démarrée en arrière-plan s'ouvre à la taille de la console ; la commande des outils invités peut être retapée ; glisser des fichiers hors d'un invité marche avec les boutons de souris inversés ; le nom de la machine est sélectionné à l'ouverture de l'assistant de création.
 
 ## Fonctionnalités du produit
 

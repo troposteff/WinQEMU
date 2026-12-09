@@ -1051,6 +1051,11 @@ Fedora) : image 1966 × 1524 et fichier (`FileDrop`) du même PNG, menu volant a
   le Résumé change de taille. Vérifié : Fedora test démarrée depuis le Résumé, invité en 1966 x 1524, la taille du
   panneau, image non mise à l'échelle dans la console. Ubuntu (GNOME, suit la fenêtre) démarrée depuis le Résumé : 1966 x
   1524, puis WinQEMU rétréci, Résumé toujours affiché : 1571 x 1160, la taille de la console une fois affichée.
+  **Et pendant que la console d'une autre machine est affichée** (09/12/2026) : la taille n'était donnée que Résumé affiché,
+  et trois Alpine Xfce démarrées par `winqemu start` derrière la console d'une quatrième ouvraient leur session en 668 x 559.
+  Vue console affichée, la taille est celle de la console elle-même, et les consoles garées la suivent quand elle change.
+  Vérifié : Alpine Xfce ARMv7 démarrée derrière la console d'Alpine Xfce i386, session en 1966 x 1524 ; WinQEMU rétréci
+  puis agrandi, console garée à la taille de celle affichée (1061 x 810, puis 3039 x 1540).
 - **Fermer avec des machines en marche** : « Laisser en arrière-plan » (par défaut), « Arrêter et quitter » (ACPI pour
   toutes, progression, « Éteindre maintenant » pour celles qui ne répondent pas), « Annuler ». En arrière-plan la
   fenêtre est seulement cachée (`AppWindow.Hide`) : les consoles restent ses enfants, rien à retrouver au retour.

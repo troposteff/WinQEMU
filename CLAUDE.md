@@ -261,7 +261,9 @@ Installer ne met à jour que vers plus haut.
   BIOS. **Vérifiée sur ARM64 avec Windows 11 ARM**
   (09/12/2026, TCG, `ramfb` en 800 x 600 mis à l'échelle dans une console de 1966 x 1524, donc par la couche du pointeur
   et QMP) : vrai pointeur placé à trois points de la console, celui de l'invité retrouvé dans les captures à 0,003 près
-  de chacun ; un clic sur l'écran de verrouillage le lève. Image au pixel (souris passée par SDL) non essayée.
+  de chacun ; un clic sur l'écran de verrouillage le lève. **Image au pixel aussi** (même jour, « Taille réelle » : console
+  de 800 x 600, souris passée par SDL) : pointeur de l'invité à 1 ou 2 px des trois points visés, et un vrai clic lève
+  l'écran de verrouillage.
 - **Windows 11 ARM64** (profil `windows-11-arm64`, 07/12/2026) : `neoverse-n1` (Windows veut les atomiques ARMv8.1, absents
   de cortex-a72), disque **NVMe** (pilote fourni par Windows), carte virtio, **`ramfb` pour tout Windows sur `virt`** (pas de
   pilote virtio-gpu : l'affichage de base dessine dans un tampon que virtio-gpu ne montre que sur demande). Installation

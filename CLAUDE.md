@@ -253,7 +253,15 @@ Installer ne met à jour que vers plus haut.
   **Vérifié dans l'app sur les cinq nouveaux** avec les ISO Alpine 3.25 (`E:\ISO`, machines
   `E:\VMs\Alpine …`) : firmware, noyau et invite de connexion (2 à 5 min sous TCG), image à la taille du panneau, `root`
   tapé par `input-send-event` (scancodes, comme la console) et session ouverte ; ARM64 avec le modèle de PC enregistré.
-  Souris (`usb-tablet`) non essayée : pas de bureau dans ces ISO.
+  **Bureau Xfce sur les quatre autres** (09/12/2026, Alpine 3.25 installé sur disque, `E:\VMs\Alpine Xfce i386|ARMv7|RISC-V|LoongArch`,
+  compte dans `test-account.txt`) : session ouverte d'elle-même, image au pixel dans une console de 1966 x 1524 (souris
+  passée par SDL) ; un vrai clic sur l'icône du terminal l'ouvre, et des touches réelles (« é à ç », disposition française)
+  y arrivent justes. À savoir pour les refaire : `setup-desktop xfce` échoue hors x86-64 et ARM64 (Firefox absent du
+  dépôt : paquets nommés à la main), et Alpine x86 s'installe avec syslinux, sans partition EFI : la machine i386 est en
+  BIOS. **Vérifiée sur ARM64 avec Windows 11 ARM**
+  (09/12/2026, TCG, `ramfb` en 800 x 600 mis à l'échelle dans une console de 1966 x 1524, donc par la couche du pointeur
+  et QMP) : vrai pointeur placé à trois points de la console, celui de l'invité retrouvé dans les captures à 0,003 près
+  de chacun ; un clic sur l'écran de verrouillage le lève. Image au pixel (souris passée par SDL) non essayée.
 - **Windows 11 ARM64** (profil `windows-11-arm64`, 07/12/2026) : `neoverse-n1` (Windows veut les atomiques ARMv8.1, absents
   de cortex-a72), disque **NVMe** (pilote fourni par Windows), carte virtio, **`ramfb` pour tout Windows sur `virt`** (pas de
   pilote virtio-gpu : l'affichage de base dessine dans un tampon que virtio-gpu ne montre que sur demande). Installation

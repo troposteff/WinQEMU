@@ -155,8 +155,10 @@ Installer ne met à jour que vers plus haut.
     `OnlineAndOffline`) : `winget download --id 9NTWD738Z396 -s msstore` donne le `.msix` signé par le Store (éditeur
     `CN=EA8415CD-…`) et, avec un compte Entra administrateur, `9NTWD738Z396_License.xml`. Vérifié dans Windows Sandbox :
     **sans licence, le paquet s'installe mais ne démarre pas** (« Impossible d'ouvrir cette application », `0x87E10BC6`) ;
-    avec `Add-AppxProvisionedPackage -LicensePath`, WinQEMU démarre (le sandbox n'a pas le Store : un PC qui l'a obtiendrait
-    peut-être la licence en ligne, comme le dit NanaZip ; non vérifié). **Le Sandbox ne lance que du code signé par une
+    avec `Add-AppxProvisionedPackage -LicensePath`, WinQEMU démarre. **Un PC qui a le Store obtient la licence en ligne**,
+    comme le dit NanaZip (vérifié le 09/12/2026 dans la VM Windows 11, build 26200 : Store présent, compte local sans compte
+    Microsoft, WinQEMU jamais installé) : le `.msix` de la release GitHub 2026.1.7, installé par `Add-AppxPackage` **sans** sa
+    licence, démarre sur « Préparer ce PC ». Seul un Windows sans Store (Sandbox, LTSC) a besoin du fichier. **Le Sandbox ne lance que du code signé par une
     autorité reconnue par Microsoft** (vu le 14/11/2026 pour la 2026.1.6) : le paquet construit pour le Store, non signé, et le
     même signé par un certificat de test portant l'éditeur du Store (approuvé dans `TrustedPeople`) sont tous deux bloqués
     (« Une stratégie de contrôle d'application a bloqué ce fichier »). Le paquet du Store ne s'essaie donc dans le Sandbox

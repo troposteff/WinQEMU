@@ -116,6 +116,13 @@ Add-AppxProvisionedPackage -Online -PackagePath .\$msixName -LicensePath .\$lice
 WinQEMU then appears in the Start menu of every account of this PC. It is the same application as the Store's: the settings,
 the library and the virtual machines are shared. QEMU is installed separately (see the README).
 
+The licence file is only needed on a Windows without the Store (Windows Sandbox, LTSC editions). On a PC that has the Store
+and is online, the package alone is enough, without administrator rights, for your own account:
+
+``````powershell
+Add-AppxPackage .\$msixName
+``````
+
 ## Files
 
 - ``$msixName``

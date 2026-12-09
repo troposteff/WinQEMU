@@ -173,7 +173,17 @@ Add-AppxProvisionedPackage -Online -PackagePath .\WinQEMU_<version>_x64.msix -Li
 ```
 
 C'est la même application que celle du Store (aucun certificat à approuver, elle démarre avec le Contrôle intelligent des
-applications), installée pour tous les comptes de ce PC. Pour vérifier un téléchargement :
+applications), installée pour tous les comptes de ce PC.
+
+Le fichier de licence ne sert que sur un Windows sans Microsoft Store (Windows Sandbox, éditions LTSC). Sur un PC qui a le
+Store et une connexion à Internet, le paquet seul suffit, sans droits d'administrateur, pour votre compte : Windows obtient
+la licence auprès du Store au premier démarrage.
+
+```powershell
+Add-AppxPackage .\WinQEMU_<version>_x64.msix
+```
+
+Pour vérifier un téléchargement :
 `Get-FileHash .\WinQEMU_<version>_x64.msix`, dont la valeur doit être celle de `SHA256SUMS.txt`.
 
 ### Mettre à jour

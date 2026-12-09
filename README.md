@@ -174,7 +174,17 @@ Add-AppxProvisionedPackage -Online -PackagePath .\WinQEMU_<version>_x64.msix -Li
 ```
 
 It is the same application as the Store's (no certificate to trust, it starts under Smart App Control), installed for every
-account of this PC. To check a download: `Get-FileHash .\WinQEMU_<version>_x64.msix`, whose value must be the one in
+account of this PC.
+
+The licence file is only needed on a Windows without the Microsoft Store (Windows Sandbox, LTSC editions). On a PC that
+has the Store and is online, the package alone is enough, without administrator rights, for your own account: Windows gets
+the licence from the Store at first start.
+
+```powershell
+Add-AppxPackage .\WinQEMU_<version>_x64.msix
+```
+
+To check a download: `Get-FileHash .\WinQEMU_<version>_x64.msix`, whose value must be the one in
 `SHA256SUMS.txt`.
 
 ### Updating

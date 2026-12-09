@@ -79,7 +79,9 @@ Store package was not built from.
 - **The licence is what makes the package start without the Store.** Checked in Windows Sandbox (which has no Store):
   `Add-AppxPackage` of the package alone installs it, but WinQEMU does not start ("This app can't open", `0x87E10BC6`);
   `Add-AppxProvisionedPackage -PackagePath … -LicensePath …` (administrator) installs it and WinQEMU starts.
-  NanaZip says a double-clicked package gets its licence from the Store at first start when online; not checked here.
+  **A PC with the Store does not need it**, as NanaZip says: checked on 09/12/2026 in a Windows 11 virtual machine (Store
+  present, local account without a Microsoft account, WinQEMU never installed), the 2026.1.7 release's package installed
+  by `Add-AppxPackage` without its licence starts. The READMEs and release notes give both ways.
 - **Same identity as the Store's**: one application, whichever way it came; its settings are shared.
 - The licence carries the requesting tenant's identifier (`RequestorID`). NanaZip publishes its own the same way.
 - The App Developer Agreement (8.11) is non-exclusive and leaves the customer licence to the developer (GPL-3.0 here);

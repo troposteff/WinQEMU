@@ -226,17 +226,17 @@ namespace WinQEMU.Core.Qemu
                 ? "whpx"
                 : "tcg,thread=multi");
 
-            if (accelerator == AcceleratorType.Whpx)
-            {
-                // Under WHPX a reset never comes back from UEFI firmware: the vCPU hits an unrecoverable
-                // exception ("WHPX: Unexpected VP exit code 4") as soon as OVMF restarts, and QEMU stops
-                // the VM — the shell then shows it as paused. This happens with one vCPU or four, with or
-                // without XSAVE, even when the reset arrives while the firmware itself is still running.
-                // So a reboot, from the guest or from the reset button, ends the process instead, and the
-                // session starts it again from cold. See VmSession.OnQmpEvent.
-                args.Add("-action");
-                args.Add("reboot=shutdown");
-            }
+            // A reboot, from the guest or from the reset button, ends the process, and the session starts it
+            // again from cold (VmSession.OnQmpEvent). Under WHPX a reset never comes back from UEFI firmware:
+            // the vCPU hits an unrecoverable exception ("WHPX: Unexpected VP exit code 4") as soon as OVMF
+            // restarts, and QEMU stops the VM — the shell then shows it as paused. This happens with one vCPU
+            // or four, with or without XSAVE, even when the reset arrives while the firmware itself is still
+            // running. Under TCG too, every accelerator alike: the shell does its once-per-process work (guest
+            // tools check, shared folders, display, drag-out) for each QEMU process. Reset in place, a Windows
+            // on ARM guest rebooted without its agent was never checked again, and its shares never mounted
+            // (08/12/2026).
+            args.Add("-action");
+            args.Add("reboot=shutdown");
 
             // Empty is the default model, never "max": under WHPX the guest then stalls. Seen with a field
             // the editable CPU box had emptied: a Windows 11 guest hung after "Press any key to boot".

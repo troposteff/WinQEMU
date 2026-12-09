@@ -868,7 +868,10 @@ administrateur ; ajout et retrait à chaud. Section **Dossiers partagés** du r�
 Comme les VMware Tools (`Services.GuestTools`) : l'agent invité, dont dépendent dossiers partagés, glisser-déposer, taille
 d'écran et graphique réseau, plus spice-vdagent (presse-papiers) ; sous Windows, les outils virtio-win (pilotes, agent
 spice) et l'agent, installateur à part sur la même ISO. Vérifiés à chaque processus QEMU (`MainViewModel.CheckGuestTools`,
-pas pendant une installation ni sur une ISO) : agent attendu 3 min, puis interrogé (Windows : service `spice-agent` ;
+pas pendant une installation ni sur une ISO) : agent attendu 3 min (**10 min sous TCG**, `GuestTools.AgentWaitFor` :
+Windows 11 ARM démarré à froid après un redémarrage de l'invité n'avait son agent qu'au bout de 6 min environ, et était
+dit sans agent ; revérifié le 09/12/2026 : QEMU relancé à 01:50:49, « complete » à 01:54:03, au-delà des 3 min ; prix :
+sur un invité émulé vraiment sans agent, le bouton n'apparaît qu'après 10 min), puis interrogé (Windows : service `spice-agent` ;
 Linux : `spice-vdagent`, **sauf invité sans bureau** — aucune session dans `/usr/share/xsessions` ni `wayland-sessions` :
 le presse-papiers n'y a pas d'usage, et la Debian serveur de l'utilisateur était dite incomplète à tort ; `systemctl
 get-default` y répondait pourtant `graphical.target`). Absents : lien dans la barre de la console et section
@@ -1607,7 +1610,11 @@ Chacun a coûté du temps ; les commentaires du code donnent le détail.
   passe de xstate `0x3` à `0x1803`).
 - **Pas de reset à chaud avec un firmware UEFI** : « WHPX: Unexpected VP exit code 4 », QEMU fige la VM
   et le shell l'affiche « En pause ». Contourné par `-action reboot=shutdown` ; `VmSession` relance QEMU à
-  froid sur un `SHUTDOWN` de raison `guest-reset` ou `host-qmp-system-reset`.
+  froid sur un `SHUTDOWN` de raison `guest-reset` ou `host-qmp-system-reset`. **Sous tout accélérateur, TCG compris**
+  (08/12/2026) : réinitialisé sur place, un invité gardait son processus QEMU, et le travail que le shell fait une fois
+  par processus (vérification des outils invités, dossiers partagés, affichage, glisser hors de l'invité) n'était jamais
+  refait : un Windows 11 ARM redémarré sans agent n'était plus vérifié. Vérifié sur Windows 11 ARM (TCG) : `shutdown /r`
+  dans l'invité, « Reboot requested; QEMU will be restarted. », nouveau processus, vérification, affichage et glisser relancés.
 - **Pas de veille S3 pour l'invité** (`-global ICH9-LPC.disable_s3=1`, `PIIX4_PM.disable_s3=1` sur i440fx ; aucune sur
   isapc, microvm, ARM, où QEMU refuserait l'option) : sortir de S3 passe par un reset, que le firmware UEFI ne passe pas
   sous WHPX. Win11 essai, laissé inactif, s'est endormi seul (journal de l'invité : « System Idle »), WinQEMU l'a montré

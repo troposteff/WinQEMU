@@ -2243,7 +2243,7 @@ namespace WinQEMU.ViewModels
         {
             if (!GuestTools.ShouldCheck(session.Config) || session.GuestAgentPort is not { } port || !_toolsRuns.Add((session, port)))
                 return;
-            _ = CheckGuestToolsAsync(session, GuestTools.AgentWait);
+            _ = CheckGuestToolsAsync(session, GuestTools.AgentWaitFor(session));
         }
 
         private async Task CheckGuestToolsAsync(VmSession session, TimeSpan agentWait)
@@ -2263,7 +2263,7 @@ namespace WinQEMU.ViewModels
                 report = new GuestToolsReport(GuestToolsState.Unknown, string.Empty);
                 session.AppendLog($"Guest tools: could not be checked ({ex.Message}).");
             }
-            // Stopped meanwhile: the wait ended because the machine went, not because the agent was silent for 3 min.
+            // Stopped meanwhile: the wait ended because the machine went, not because the agent was silent for its whole wait.
             if (!session.IsRunning)
             {
                 SetToolsReport(config, new GuestToolsReport(GuestToolsState.Unknown, string.Empty));

@@ -29,13 +29,19 @@ public class PlatformTests
         Assert.Equal("reboot=shutdown", Fixtures.Value(args, "-action"));
     }
 
-    [Fact]
-    public void Tcg_keeps_the_in_place_reset()
+    [Theory]
+    [InlineData(GuestArchitecture.X86_64)]
+    [InlineData(GuestArchitecture.Aarch64)]
+    public void Tcg_turns_a_reboot_into_a_shutdown_too(GuestArchitecture architecture)
     {
+        // Reset in place, the guest kept the same QEMU process, and the shell's once-per-process work (guest tools
+        // check, shared folders, display) was never done again: a Windows on ARM guest rebooted without its agent
+        // was never offered the guest tools.
         var vm = Fixtures.Vm();
         vm.Accelerator = AcceleratorType.Tcg;
+        vm.Architecture = architecture;
 
-        Assert.DoesNotContain("-action", Fixtures.Build(vm));
+        Assert.Equal("reboot=shutdown", Fixtures.Value(Fixtures.Build(vm), "-action"));
     }
 
     [Fact]

@@ -2,7 +2,8 @@
 
 ## Restricted capabilities: runFullTrust
 
-Partner Center, Submission, Submission options, Restricted capabilities. The field is short: paste this alone.
+Partner Center, Submission, Submission options, Restricted capabilities. The field is short: paste this alone. A
+submission made by `tools/Publish-Store.ps1` may have it empty (2026.1.8): Submission options then stay "Incomplete".
 
 ```text
 WinQEMU is a WinUI 3 desktop app that manages QEMU virtual machines. It needs full trust to start and stop QEMU processes, talk to them over local named pipes and sockets, and embed their windows. It never runs elevated itself; admin actions are user-initiated through UAC. Source: github.com/troposteff/WinQEMU
@@ -11,9 +12,9 @@ WinQEMU is a WinUI 3 desktop app that manages QEMU virtual machines. It needs fu
 
 ## Notes for certification
 
-Partner Center, Submission, Submission options, Notes for certification. `tools/Publish-Store.ps1` puts the text below the
-line in the draft it prepares (the field takes 2000 characters, which the script checks): edit it here, not in Partner
-Center. Plain text, no Markdown.
+Partner Center, **Additional Testing Info**, a page of the product reached by the link under "Notes for certification" in
+Submission options: paste the text below the line into its Description field, then Save description. It is the
+product's, kept from one submission to the next: paste it again whenever this block changes. Plain text, no Markdown.
 
 ---
 

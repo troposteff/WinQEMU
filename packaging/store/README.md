@@ -42,8 +42,8 @@ What WinQEMU needs on the Store, prepared but not submitted. The background is i
      back unchanged (the IDs are Partner Center's); website, support and privacy policy are not listing fields: they go
      in Properties.
    - Submission options: restricted capability `runFullTrust`, the short block at the top of `certification-notes.md`
-     (the field is short: the long notes did not fit); Notes for certification, the rest of that file (set by
-     `tools/Publish-Store.ps1` on each update).
+     (the field is short: the long notes did not fit). The rest of that file goes on the product's Additional Testing
+     Info page (link under "Notes for certification"), not in the submission.
 6. Submit. Certification takes a few days; a refusal comes with the policy and the reason.
 
 ## After publication

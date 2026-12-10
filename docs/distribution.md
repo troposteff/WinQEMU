@@ -213,8 +213,10 @@ App Control, needs no certificate on users' PCs, and is updated by the Store. Wh
   optional networks (10.1.5 excludes non-Microsoft drivers from what an app may lead users to acquire). Guest drivers are
   called "guest tools": "with its drivers" in the 2026.1.8 release notes read as drivers on the host.
 - **The certification notes** (`certification-notes.md`): why `runFullTrust`, what runs elevated and when, the optional
-  drivers, the microphone, how to test. **Sent by `Publish-Store.ps1`**, at most 2000 characters: the drafts it made
-  before 2026.1.8 had empty notes, so the driver disclosure that policy 10.2.4 asks for never reached Microsoft.
+  drivers, the microphone, how to test. **Not part of the submission**: the notes go on a page of the product,
+  Additional Testing Info (linked from Submission options), pasted there by the author; the runFullTrust justification
+  goes in Submission options, and was empty in the submission `Publish-Store.ps1` made for 2026.1.8. The script sets
+  neither, and lists both to check before it asks to submit.
 - **The privacy policy** ([`PRIVACY.md`](../PRIVACY.md)), required by the microphone capability: WinQEMU collects nothing.
 
 Done by the author in Partner Center: the account, the name reservation, `identity.json`, age rating, markets, price

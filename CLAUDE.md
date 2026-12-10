@@ -202,6 +202,15 @@ Installer ne met à jour que vers plus haut.
   voit pas) : `en-US` et `fr-FR` nommées. Justification de `runFullTrust` : champ court, texte de 311 caractères en tête
   de `certification-notes.md`. Fiches importables : `packaging/store/New-ListingImport.ps1` remplit l'export de Partner
   Center (ses colonnes Field, ID, Type doivent revenir intactes) et écrit le dossier à importer.
+  **2026.1.8 refusée (10/12/2026)**, paquet sans aucun pilote : (1) **10.1.5**, la description donnait le lien de
+  téléchargement de QEMU et la commande winget (la fiche ne doit pas pousser à acquérir hors du Store un logiciel d'un
+  autre éditeur ; la dépendance reste annoncée en tête, exigée par 10.2.4, sans lien ni commande ; et rien sur les pilotes
+  des réseaux, que 10.1.5 exclut nommément) ; (2) **10.2.4**, « contient des pilotes non fournis par Microsoft » : les
+  nouveautés disaient « avec ses pilotes » (ceux de l'invité, dits désormais « outils invités »), et **les notes de
+  certification étaient vides** dans les brouillons de `Publish-Store.ps1`, qui ne les envoyait pas : la déclaration de
+  TAP-Windows et Npcap (tous deux signés « Microsoft Windows Hardware Compatibility Publisher ») n'était jamais arrivée.
+  Le script les envoie depuis `certification-notes.md` (2000 caractères au plus) et vérifie qu'elles y sont. Les liens vers
+  ces pilotes affichés dans l'application restent, non cités par le rapport.
 - **`systemAIModels` retirée** (2026.0.3) : reste du modèle de projet, jamais utilisée, et qu'il aurait fallu justifier au Store.
 - **Mises à jour du Store : `tools/Publish-Store.ps1`** (produit `9NTWD738Z396`, publié ; première soumission faite à la main).
   Par `msstore` (Microsoft Store Developer CLI), connecté comme application Entra « WinQEMU Store CLI » du tenant

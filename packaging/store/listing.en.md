@@ -8,7 +8,7 @@ WinQEMU
 
 ## Description
 
-Requires QEMU for Windows, installed separately and free: https://qemu.weilnetz.de/w64/ or the command "winget install SoftwareFreedomConservancy.QEMU". WinQEMU finds it by itself and guides you through installing it. WinQEMU is an independent, unofficial interface: it is neither affiliated with nor endorsed by the QEMU project. QEMU is a trademark of Fabrice Bellard.
+Requires QEMU for Windows, a free program installed separately. WinQEMU finds it by itself and explains how to install it. WinQEMU is an independent, unofficial interface: it is neither affiliated with nor endorsed by the QEMU project. QEMU is a trademark of Fabrice Bellard.
 
 WinQEMU is a Windows interface over QEMU, aiming at the comfort of VMware Workstation or Hyper-V. Create, run and manage virtual machines without typing a command line, with hardware acceleration through the Windows Hypervisor Platform.
 
@@ -28,15 +28,13 @@ Command line: the winqemu command drives the running WinQEMU from any terminal.
 
 In English and in French. Free software under the GNU GPL version 3: https://github.com/troposteff/WinQEMU
 
-Optional: internal virtual networks use OpenVPN's TAP-Windows driver and external ones Npcap, both free and installed by you when you create such a network; WinQEMU shows where to get them.
-
 ## Short description
 
 A Windows interface over QEMU: create, run and manage virtual machines with hardware acceleration, as with VMware Workstation or Hyper-V. Requires QEMU for Windows, installed separately.
 
 ## What's new in this version
 
-More guest processors. Besides x86-64, machines can now run i386, ARM64, ARMv7, RISC-V 64 and LoongArch64 guests, emulated on a PC. The creation wizard asks for the system, then its processor. Windows 11 on ARM64 installs unattended, with its drivers and guest tools.
+More guest processors. Besides x86-64, machines can now run i386, ARM64, ARMv7, RISC-V 64 and LoongArch64 guests, emulated on a PC. The creation wizard asks for the system, then its processor. Windows 11 on ARM64 installs unattended, guest tools included.
 
 New machines get a processor at the x86-64-v3 level, which Rocky Linux, AlmaLinux and CentOS Stream 10 require; FreeBSD, pfSense and OPNsense get a model that suits them. A guest can no longer put itself to sleep and never wake up. When Windows shuts down, the guests are now shut down properly before it goes on.
 

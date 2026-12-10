@@ -208,9 +208,13 @@ App Control, needs no certificate on users' PCs, and is updated by the Store. Wh
   installer, as an external network points at Npcap's (`TapDriver.IsBundled`). Both drivers serve optional features and
   are declared in the certification notes.
 - **The listing**, English and French (`listing.en.md`, `listing.fr.md`): the QEMU dependency stated at the beginning of
-  the description (policy 10.2.4).
+  the description (policy 10.2.4), **without a download link or command** (policy 10.1.5: the metadata must not promote
+  acquiring software outside the Store; 2026.1.8 was refused for the link to QEMU), and no word on the drivers of the
+  optional networks (10.1.5 excludes non-Microsoft drivers from what an app may lead users to acquire). Guest drivers are
+  called "guest tools": "with its drivers" in the 2026.1.8 release notes read as drivers on the host.
 - **The certification notes** (`certification-notes.md`): why `runFullTrust`, what runs elevated and when, the optional
-  drivers, the microphone, how to test.
+  drivers, the microphone, how to test. **Sent by `Publish-Store.ps1`**, at most 2000 characters: the drafts it made
+  before 2026.1.8 had empty notes, so the driver disclosure that policy 10.2.4 asks for never reached Microsoft.
 - **The privacy policy** ([`PRIVACY.md`](../PRIVACY.md)), required by the microphone capability: WinQEMU collects nothing.
 
 Done by the author in Partner Center: the account, the name reservation, `identity.json`, age rating, markets, price

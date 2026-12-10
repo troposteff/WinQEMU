@@ -8,7 +8,7 @@ WinQEMU
 
 ## Description
 
-Nécessite QEMU pour Windows, installé à part et gratuit : https://qemu.weilnetz.de/w64/ ou la commande « winget install SoftwareFreedomConservancy.QEMU ». WinQEMU le trouve tout seul et vous guide pour l'installer. WinQEMU est une interface indépendante et non officielle : elle n'est ni affiliée au projet QEMU ni approuvée par lui. QEMU est une marque de Fabrice Bellard.
+Nécessite QEMU pour Windows, un programme gratuit installé à part. WinQEMU le trouve tout seul et explique comment l'installer. WinQEMU est une interface indépendante et non officielle : elle n'est ni affiliée au projet QEMU ni approuvée par lui. QEMU est une marque de Fabrice Bellard.
 
 WinQEMU est une interface Windows au-dessus de QEMU, qui vise le confort de VMware Workstation ou de Hyper-V. Créez, lancez et gérez des machines virtuelles sans taper de ligne de commande, avec l'accélération matérielle de la plateforme d'hyperviseur Windows.
 
@@ -28,15 +28,13 @@ Ligne de commande : la commande winqemu pilote WinQEMU depuis n'importe quel ter
 
 En français et en anglais. Logiciel libre sous licence GNU GPL version 3 : https://github.com/troposteff/WinQEMU
 
-Facultatif : les réseaux virtuels internes passent par le pilote TAP-Windows d'OpenVPN et les réseaux externes par Npcap, tous deux gratuits et installés par vous quand vous créez un tel réseau ; WinQEMU indique où les trouver.
-
 ## Description courte
 
 Une interface Windows au-dessus de QEMU : créez, lancez et gérez des machines virtuelles avec l'accélération matérielle, comme avec VMware Workstation ou Hyper-V. Nécessite QEMU pour Windows, installé à part.
 
 ## Nouveautés de cette version
 
-Plus de processeurs invités. En plus de x86-64, les machines peuvent faire tourner des invités i386, ARM64, ARMv7, RISC-V 64 et LoongArch64, émulés sur un PC. L'assistant de création demande le système, puis son processeur. Windows 11 ARM64 s'installe automatiquement, avec ses pilotes et ses outils invités.
+Plus de processeurs invités. En plus de x86-64, les machines peuvent faire tourner des invités i386, ARM64, ARMv7, RISC-V 64 et LoongArch64, émulés sur un PC. L'assistant de création demande le système, puis son processeur. Windows 11 ARM64 s'installe automatiquement, outils invités compris.
 
 Les nouvelles machines reçoivent un processeur de niveau x86-64-v3, qu'exigent Rocky Linux, AlmaLinux et CentOS Stream 10 ; FreeBSD, pfSense et OPNsense reçoivent un modèle qui leur convient. Un invité ne peut plus se mettre en veille sans jamais se réveiller. Quand Windows s'arrête, les invités sont désormais arrêtés proprement avant qu'il continue.
 

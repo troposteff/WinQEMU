@@ -13,7 +13,8 @@
       2. Builds the package (tools/Build-StorePackage.ps1), unless -SkipBuild.
       3. msstore publish --noCommit: a draft with the new package. Nothing is submitted yet.
       4. Release notes ("What's new in this version"), description and features of listing.en.md and listing.fr.md
-         set on the draft, and the previous packages marked for removal.
+         set on the draft, with the notes for certification of certification-notes.md (below its "---" line), and
+         the previous packages marked for removal.
       5. Shows the draft and asks; only "yes" sends it to certification (msstore submission publish). Otherwise the draft
          stays in Partner Center, to finish there or delete (msstore submission delete 9NTWD738Z396).
 
@@ -97,6 +98,20 @@ function Read-Listing([string]$file, [string]$notesHeading, [string]$featuresHea
     }
 }
 
+# The notes for certification: the text below the "---" line of certification-notes.md. Policy 10.2.4 wants a driver
+# dependency disclosed there, and drafts made by msstore left the field empty: 2026.1.8 was refused (10.2.4) with the
+# disclosure written in this file but never sent.
+function Read-CertificationNotes {
+    $text = Get-Content (Join-Path $root 'packaging\store\certification-notes.md') -Raw -Encoding utf8
+    $start = $text.IndexOf("`n---")
+    if ($start -lt 0) { throw "certification-notes.md has no '---' line before the notes." }
+    $notes = $text.Substring($start + 4).Trim() -replace "`r`n", "`n"
+    if (-not $notes) { throw 'The notes for certification are empty.' }
+    if ($notes.Length -gt 2000) { throw "The notes for certification have $($notes.Length) characters; Partner Center takes 2000." }
+    $notes
+}
+$certificationNotes = Read-CertificationNotes
+
 $listings = [ordered]@{
     'en-us' = Read-Listing 'listing.en.md' "What's new in this version" 'Product features'
     'fr-fr' = Read-Listing 'listing.fr.md' 'Nouveautés de cette version' 'Fonctionnalités du produit'
@@ -171,6 +186,7 @@ foreach ($lang in $listings.Keys) {
     foreach ($feature in $listings[$lang].Features) { $features.Add([System.Text.Json.Nodes.JsonValue]::Create([string]$feature)) }
     $listing['Features'] = $features
 }
+$draft['NotesForCertification'] = $certificationNotes
 # By file name: the package just uploaded is "PendingUpload", without a version until the Store has processed it.
 foreach ($package in $draft['ApplicationPackages'].AsArray()) {
     if ([string]$package['FileName'] -ne $msixName) { $package['FileStatus'] = 'PendingDelete' }
@@ -200,6 +216,11 @@ foreach ($lang in $listings.Keys) {
     "  $($listing['ReleaseNotes'])"
     "Features ($lang): $($listing['Features'].AsArray().Count), description: $(([string]$listing['Description']).Length) characters"
 }
+$sentNotes = [string]$draft['NotesForCertification']
+if ($sentNotes -ne $certificationNotes) {
+    throw "The draft's notes for certification ($($sentNotes.Length) characters) are not those of certification-notes.md: check them in Partner Center before submitting."
+}
+"Notes for certification: $($sentNotes.Length) characters"
 ''
 if ((Read-Host 'Send this submission to certification? (yes/no)') -ne 'yes') {
     "Not submitted. The draft stays in Partner Center: finish it there, or delete it with msstore submission delete $productId"

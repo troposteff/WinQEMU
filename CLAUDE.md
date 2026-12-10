@@ -206,11 +206,14 @@ Installer ne met à jour que vers plus haut.
   téléchargement de QEMU et la commande winget (la fiche ne doit pas pousser à acquérir hors du Store un logiciel d'un
   autre éditeur ; la dépendance reste annoncée en tête, exigée par 10.2.4, sans lien ni commande ; et rien sur les pilotes
   des réseaux, que 10.1.5 exclut nommément) ; (2) **10.2.4**, « contient des pilotes non fournis par Microsoft » : les
-  nouveautés disaient « avec ses pilotes » (ceux de l'invité, dits désormais « outils invités »), et **les notes de
-  certification étaient vides** dans les brouillons de `Publish-Store.ps1`, qui ne les envoyait pas : la déclaration de
-  TAP-Windows et Npcap (tous deux signés « Microsoft Windows Hardware Compatibility Publisher ») n'était jamais arrivée.
-  Le script les envoie depuis `certification-notes.md` (2000 caractères au plus) et vérifie qu'elles y sont. Les liens vers
-  ces pilotes affichés dans l'application restent, non cités par le rapport.
+  nouveautés disaient « avec ses pilotes » (ceux de l'invité, dits désormais « outils invités »). Notes de certification
+  réécrites (déclaration de TAP-Windows et Npcap, tous deux signés « Microsoft Windows Hardware Compatibility
+  Publisher »). **Les notes ne sont plus dans la soumission** : page du produit « Additional Testing Info », lien sous
+  « Remarques pour la certification » des Options de soumission, collées par l'utilisateur (le champ
+  `NotesForCertification` de l'API était vide). **La justification de `runFullTrust` était vide** dans la soumission faite
+  par `Publish-Store.ps1` (Options de soumission « Incomplet »), recollée à la main. Le script ne pose ni l'une ni
+  l'autre et rappelle de les vérifier avant de demander « yes ». Renvoyée le 10/12/2026. Les liens vers ces pilotes
+  affichés dans l'application restent, non cités par le rapport.
 - **`systemAIModels` retirée** (2026.0.3) : reste du modèle de projet, jamais utilisée, et qu'il aurait fallu justifier au Store.
 - **Mises à jour du Store : `tools/Publish-Store.ps1`** (produit `9NTWD738Z396`, publié ; première soumission faite à la main).
   Par `msstore` (Microsoft Store Developer CLI), connecté comme application Entra « WinQEMU Store CLI » du tenant

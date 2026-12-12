@@ -21,6 +21,10 @@ jobs:
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # A missing prerequisite fails its tests (WinQEMU.Core.Tests/Infrastructure/Prerequisites.cs); here QEMU is the
+      # one installed below, named rather than searched for, and every test asking for it is logged for the check.
+      WINQEMU_TEST_QEMU_DIR: C:\Program Files\qemu
+      WINQEMU_TEST_PREREQUISITES_LOG: ${{ github.workspace }}\TestResults\prerequisites.json
     steps:
       - uses: actions/checkout@v7
 
@@ -40,12 +44,27 @@ jobs:
           "package=$($info.Package)" >> $env:GITHUB_OUTPUT
           "Version $($info.Package), released as $($info.Tag)"
 
-      # As in CI: without QEMU the tests that drive the real qemu-img pass vacuously.
+      # As in CI (ci.yml says why the version is pinned).
       - name: Install QEMU
-        run: choco install qemu --no-progress -y
+        run: choco install qemu --version 2026.8.11 --no-progress -y
+
+      - name: Verify test prerequisites
+        shell: pwsh
+        run: ./tools/Test-Prerequisites.ps1
 
       - name: Test core
-        run: dotnet test WinQEMU.Core.Tests -c Release
+        run: dotnet test WinQEMU.Core.Tests -c Release --logger "trx;LogFileName=core.trx" --results-directory TestResults
+
+      - name: Check that every test ran
+        shell: pwsh
+        run: ./tools/Assert-TestRun.ps1 -Trx TestResults/core.trx -Prerequisites TestResults/prerequisites.json
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults
 
       - name: Build the package (unsigned)
         shell: pwsh

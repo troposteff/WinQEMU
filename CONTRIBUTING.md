@@ -32,8 +32,13 @@ Add-AppxPackage -Register WinQEMU\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x
 - **Core or shell.** Everything that does not need the interface goes in `WinQEMU.Core` (models, QEMU command line,
   `qemu-img`, QMP, sessions) and can be tested there. `WinQEMU` is the WinUI 3 shell; it has no tests.
 - **Tests.** `WinQEMU.Core.Tests` (xUnit). A change to the QEMU command line comes with a test (`Fixtures.Build`,
-  `Fixtures.Value`). Some tests drive the real `qemu-img` and pass without doing anything when QEMU is not installed:
-  install QEMU to run them for real (CI does).
+  `Fixtures.Value`). Some tests drive the real QEMU (`qemu-img`, `qemu-io`, `qemu-system-x86_64`,
+  `qemu-system-aarch64`) or check guest scripts with Perl, Python and `sh` (Git for Windows has Perl and `sh`). They
+  **fail** when what they need is missing, saying what and why: install it, or point `WINQEMU_TEST_QEMU_DIR` at a QEMU
+  folder. On a PC meant to run without QEMU, `WINQEMU_TESTS_OPTIONAL=qemu` (or `perl`, `python`, `sh`, comma separated)
+  reports those tests as skipped instead. CI refuses that variable and any skipped test. A test needing one of these
+  declares it (`[RequiresFact(Prerequisite.QemuImg)]`) and gets it from `Prerequisites`, never by looking for it itself
+  and never by returning early: `TestHygieneTests` fails on that.
 - **Interface text.** Never hard-coded: every visible string is an entry in `Text\*.resx` (English) and `Text\*.fr.resx`
   (French), with the same `{0}` placeholders. `python tools/add-text.py <file>.resx entries.json` writes both
   (`[{"key": "...", "en": "...", "fr": "..."}]`). If you don't speak French, write the English and say so in the pull

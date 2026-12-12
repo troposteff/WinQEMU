@@ -15,14 +15,16 @@ public class OvaTests : IAsyncLifetime
     private string _folder = string.Empty;
     private QemuImgService? _images;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var detection = await QemuLocator.DetectAsync();
-        if (detection.Installation is not null)
-            _images = new QemuImgService(detection.Installation);
         _folder = Path.Combine(Path.GetTempPath(), "winqemu-ova-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_folder);
+        return Task.CompletedTask;
     }
+
+    /// <summary>The real qemu-img: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu() => _images = new QemuImgService(Prerequisites.RequireQemu());
 
     public Task DisposeAsync()
     {
@@ -316,11 +318,11 @@ public class OvaTests : IAsyncLifetime
     public void Package_file_names_are_plain_ASCII(string machine, string expected) =>
         Assert.Equal(expected, OvaExporter.PackageBaseName(machine));
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     [Trait("Category", "Integration")]
     public async Task An_exported_machine_imports_back_with_the_same_disk()
     {
-        if (_images is null) return;
+        RequireQemu();
 
         // A recognisable pattern at both ends, so a disk read at the wrong offset in the package shows.
         var raw = new byte[8 * 1024 * 1024];
@@ -368,11 +370,11 @@ public class OvaTests : IAsyncLifetime
         Assert.Equal(raw, await File.ReadAllBytesAsync(back));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     [Trait("Category", "Integration")]
     public async Task A_cancelled_export_leaves_nothing()
     {
-        if (_images is null) return;
+        RequireQemu();
 
         var config = Ubuntu(_folder);
         await _images.CreateAsync(Path.Combine(_folder, "disk0.qcow2"), DiskFormat.Qcow2, 64L * 1024 * 1024, backingFile: null);

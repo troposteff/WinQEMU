@@ -216,6 +216,9 @@ dotnet test WinQEMU.Core.Tests
 dotnet build WinQEMU\WinQEMU.csproj -c Debug -p:Platform=x64 -p:RuntimeIdentifier=win-x64
 ```
 
+The tests need QEMU, Perl, Python and `sh`, and fail without them; [CONTRIBUTING.md](CONTRIBUTING.md) says how to
+run without some of them.
+
 The application is an MSIX package: `WinQEMU.exe` run directly does not start. Register the package on the build folder
 once (later builds are picked up without registering again), then start it from the Start menu:
 

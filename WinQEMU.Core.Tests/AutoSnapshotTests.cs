@@ -11,12 +11,15 @@ public sealed class AutoSnapshotTests : IAsyncLifetime
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "winqemu-auto-" + Guid.NewGuid().ToString("N"));
     private QemuImgService? _images;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         Directory.CreateDirectory(_folder);
-        if ((await QemuLocator.DetectAsync()).Installation is { } installation)
-            _images = new QemuImgService(installation);
+        return Task.CompletedTask;
     }
+
+    /// <summary>The real qemu-img: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu() => _images = new QemuImgService(Prerequisites.RequireQemu());
 
     public Task DisposeAsync()
     {
@@ -54,11 +57,10 @@ public sealed class AutoSnapshotTests : IAsyncLifetime
         Assert.Equal(new[] { "Auto 2026-10-04 08h00" }, surplus);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_snapshot_is_taken_once_an_interval_and_the_oldest_go()
     {
-        if (_images is null)
-            return;
+        RequireQemu();
         await _images.CreateAsync(Path.Combine(_folder, "disk0.qcow2"), DiskFormat.Qcow2, 64L << 20, backingFile: null);
         await _images.CreateOfflineSnapshotAsync(Path.Combine(_folder, "disk0.qcow2"), "Avant mise a jour");
         var config = new VmConfig

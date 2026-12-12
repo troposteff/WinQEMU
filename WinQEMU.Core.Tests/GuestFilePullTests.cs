@@ -53,14 +53,10 @@ public sealed class GuestFilePullTests : IAsyncLifetime
         Assert.Equal(expected, GuestFilePull.WindowsName(name));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.Perl)]
     public void The_linux_sender_is_valid_perl()
     {
-        var perl = new[] { @"C:\Program Files\Git\usr\bin\perl.exe" }.Concat(
-                (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator).Select(f => Path.Combine(f.Trim('"'), "perl.exe")))
-            .FirstOrDefault(File.Exists);
-        if (perl is null)
-            return;
+        var perl = Prerequisites.Require(Prerequisite.Perl);
         var script = Path.Combine(_folder, "sender.pl");
         File.WriteAllText(script, GuestFilePull.LinuxSender);
         using var check = Process.Start(new ProcessStartInfo(perl) { ArgumentList = { "-c", script }, RedirectStandardError = true, UseShellExecute = false })!;

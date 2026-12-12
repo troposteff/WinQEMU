@@ -56,6 +56,21 @@ dotnet build WinQEMU\WinQEMU.csproj -c Debug -p:Platform=x64 -p:RuntimeIdentifie
   `shell:AppsFolder\cfde84db-a7f2-4241-ae31-4fd9bc34967b_6swaqgnpzyjaw!App` (éditeur `CN=troposteff` depuis la
   version 1.1 ; l'ancienne identité `…_xxm26tvjas0jr`, d'un autre éditeur, était une autre application, avec son
   propre stockage local).
+- **Prérequis des tests obligatoires** (`WinQEMU.Core.Tests/Infrastructure/Prerequisites.cs`, 12/12/2026) : QEMU
+  (qemu-img, qemu-io, qemu-system x86_64 et aarch64), Perl, Python, `sh`, cherchés en un seul endroit et **lancés**
+  (`--version`), jamais un simple fichier présent. Absent : le test **échoue** en disant quoi et pourquoi (dossiers
+  écartés par la détection). Avant, environ 90 tests commençaient par `if (!Available) return;`, comptés **réussis** par
+  xUnit : du 02/12 au 12/12, la CI installait un QEMU (weilnetz 20261201 puis 20261205) que la détection écartait (le
+  premier ne répondait plus à `--version` en 10 s), et tous les tests QEMU passaient sans rien faire. Un test les
+  déclare (`[RequiresFact(Prerequisite.QemuIo)]`) et les obtient par `Prerequisites.Require`/`RequireQemu` ; un
+  `VmManager` de test reçoit `QemuDirectory = Prerequisites.QemuDirectoryForSettings` (sinon il chercherait un autre
+  QEMU). `WINQEMU_TEST_QEMU_DIR` désigne le dossier de QEMU ; `WINQEMU_TESTS_OPTIONAL=qemu,perl,python,sh` les rend
+  **ignorés** (jamais réussis) sur un poste qui s'en passe, refusé par la CI. `TestHygieneTests` échoue sur une sortie
+  anticipée conditionnelle, une détection faite par un test, une recherche dans le PATH ou un `Skip =`. **CI** : QEMU
+  épinglé (Chocolatey `2026.8.11` = QEMU 11.1.0), `tools/Test-Prerequisites.ps1` avant les tests,
+  `tools/Assert-TestRun.ps1` après (TRX : tout réussi, aucun ignoré, au moins `minimum-test-count.txt` tests ; journal
+  des prérequis : tous présents, chacun demandé). Vérifié : QEMU masqué (dossier vide), 88 échecs explicites ; Windows
+  Sandbox sans QEMU ni outils, 92 ; exemption, ignorés et refusés par le contrôle.
 - **WinQEMU ouvert verrouille ses fichiers** : la compilation échoue. Fermer l'app avant de déployer ;
   pour seulement vérifier que ça compile, ajouter `-p:OutDir=<dossier temporaire>\`.
 - **Une branche et une PR par sujet, jamais de push sur `main`** (choix de l'utilisateur, 07/12/2026, après la PR 7 de

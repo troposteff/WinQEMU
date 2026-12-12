@@ -167,18 +167,12 @@ public class LinkedCloneTests : IAsyncLifetime
     private string _qemuIo = string.Empty;
     private VmManager _manager = null!;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var installation = (await QemuLocator.DetectAsync()).Installation;
-        if (installation is not null)
-        {
-            _images = new QemuImgService(installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-        }
-
         _root = Path.Combine(Path.GetTempPath(), "winqemu-linked-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_root);
-        _manager = new VmManager(new AppSettings { LibraryRoot = _root });
+        _manager = new VmManager(new AppSettings { LibraryRoot = _root, QemuDirectory = Prerequisites.QemuDirectoryForSettings });
+        return Task.CompletedTask;
     }
 
     public async Task DisposeAsync()
@@ -188,7 +182,14 @@ public class LinkedCloneTests : IAsyncLifetime
             Directory.Delete(_root, recursive: true);
     }
 
-    private bool Available => _images is not null && File.Exists(_qemuIo);
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
+    }
 
     private Task Io(string path, string command) =>
         ProcessRunner.RunAsync(_qemuIo, new[] { "-c", command, path }, CancellationToken.None);
@@ -219,10 +220,10 @@ public class LinkedCloneTests : IAsyncLifetime
         return Assert.Single(_manager.VirtualMachines);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task The_clone_reads_the_original_and_each_then_writes_only_to_itself()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
 
         var clone = await _manager.CreateLinkedCloneAsync(original, "Copie");
@@ -239,10 +240,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await Holds(Path.Combine(original.FolderPath, "disk0.qcow2"), "0x00", "128k")); // The base: untouched.
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Both_descriptors_record_the_link_and_reload_as_written()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
 
         var clone = await _manager.CreateLinkedCloneAsync(original, "Copie");
@@ -266,10 +267,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.NotNull(_manager.WhyLiveSnapshotCannotBeDeleted(reloaded, "Base de Copie"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task The_original_cannot_be_deleted_with_its_files_until_the_clone_is_gone()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
         var clone = await _manager.CreateLinkedCloneAsync(original, "Copie");
 
@@ -283,10 +284,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.False(Directory.Exists(original.FolderPath));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Moving_the_whole_library_keeps_the_clone_readable()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
         var clone = await _manager.CreateLinkedCloneAsync(original, "Copie");
         var cloneDisk = Path.GetRelativePath(_root, Top(clone));
@@ -299,10 +300,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await Holds(Path.Combine(moved, cloneDisk), "0x11", "0"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_second_clone_gets_its_own_layer_and_name()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
 
         await _manager.CreateLinkedCloneAsync(original, "Copie");
@@ -315,10 +316,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await Holds(Top(second), "0x11", "0"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_template_freezes_once_and_every_clone_reads_the_same_image()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var template = await OriginalAsync();
         _manager.SetTemplate(template, true);
 
@@ -341,10 +342,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(reloaded.Disks[0].TemplateOverlayIsTop);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_template_made_a_machine_again_freezes_anew_for_the_next_clone()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var template = await OriginalAsync();
         _manager.SetTemplate(template, true);
         await _manager.CreateLinkedCloneAsync(template, "Web 1");
@@ -360,10 +361,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await Holds(Top(later), "0x44", "0"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_full_copy_of_a_template_is_a_machine()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var template = await OriginalAsync();
         _manager.SetTemplate(template, true);
 
@@ -372,10 +373,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.False(copy.IsTemplate);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_clone_name_outside_ascii_still_gives_an_ascii_snapshot_name()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
 
         await _manager.CreateLinkedCloneAsync(original, "Débian été");
@@ -383,10 +384,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.Equal("disk0-Base de Debian ete.qcow2", original.Disks[0].FileName);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_full_copy_of_a_linked_clone_depends_on_nothing()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
         var linked = await _manager.CreateLinkedCloneAsync(original, "Copie");
         await Io(Top(linked), "write -P 0x22 64k 64k");
@@ -399,10 +400,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await Holds(Top(full), "0x22", "64k"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_raw_disk_is_refused_before_anything_changes()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = await OriginalAsync();
         await _images!.CreateAsync(Path.Combine(original.FolderPath, "data.img"), DiskFormat.Raw, SmallDisk);
         original.Disks.Add(new DiskConfig { Id = "disk1", FileName = "data.img", Format = DiskFormat.Raw });
@@ -436,10 +437,10 @@ public class LinkedCloneTests : IAsyncLifetime
         && await Holds(Top(clone), "0x22", "64k")
         && await Holds(Top(clone), "0x00", "128k");
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Restoring_a_snapshot_the_clone_rests_on_branches_and_keeps_its_images()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var (original, clone) = await CloneAfterSnapshotAsync();
 
         await new LiveSnapshotOperations(_images!).RevertAsync(original, "Avant", _manager.ProtectedImages);
@@ -463,10 +464,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.NotNull(_manager.WhyFilesCannotBeDeleted(original));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Restoring_the_layer_frozen_for_the_clone_keeps_its_name()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var (original, clone) = await CloneAfterSnapshotAsync();
 
         await new LiveSnapshotOperations(_images!).RevertAsync(original, "Base de Copie", _manager.ProtectedImages);
@@ -478,10 +479,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await CloneIsIntactAsync(clone));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Reverting_the_top_overlay_of_a_disk_branches_the_same_way()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var (original, clone) = await CloneAfterSnapshotAsync();
 
         await new LiveSnapshotOperations(_images!).RevertTopAsync(original, original.Disks[0], _manager.ProtectedImages);
@@ -491,10 +492,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.True(await CloneIsIntactAsync(clone));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Deleting_the_clone_releases_the_images_kept_for_it()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var (original, clone) = await CloneAfterSnapshotAsync();
         await new LiveSnapshotOperations(_images!).RevertAsync(original, "Avant", _manager.ProtectedImages);
         _manager.Save(original);
@@ -511,10 +512,10 @@ public class LinkedCloneTests : IAsyncLifetime
         Assert.Empty(_manager.VirtualMachines.Single(m => m.Id == original.Id).Disks[0].RetainedImages);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Removing_the_clone_from_the_list_releases_nothing()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var (original, clone) = await CloneAfterSnapshotAsync();
         await new LiveSnapshotOperations(_images!).RevertAsync(original, "Avant", _manager.ProtectedImages);
 

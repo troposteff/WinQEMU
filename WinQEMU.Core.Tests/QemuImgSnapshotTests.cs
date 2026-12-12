@@ -13,7 +13,8 @@ namespace WinQEMU.Core.Tests;
 /// silently succeeding, and that raw images have no snapshot support at all. A stub would confirm the
 /// spelling and none of the behaviour.
 ///
-/// Skipped when QEMU is not installed, so the suite stays runnable on a machine without it.
+/// Without qemu-img these tests fail (Prerequisites); a PC meant to run without QEMU declares it optional, and they
+/// are then reported as skipped, never as passed.
 /// </remarks>
 [Trait("Category", "Integration")]
 public class QemuImgSnapshotTests : IAsyncLifetime
@@ -23,14 +24,11 @@ public class QemuImgSnapshotTests : IAsyncLifetime
     private string _folder = string.Empty;
     private QemuImgService? _service;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var detection = await QemuLocator.DetectAsync();
-        if (detection.Installation is not null)
-            _service = new QemuImgService(detection.Installation);
-
         _folder = Path.Combine(Path.GetTempPath(), "winqemu-snap-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_folder);
+        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()
@@ -40,8 +38,9 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    /// <summary>The service, or null when QEMU is absent and the test should stand down.</summary>
-    private QemuImgService? Available => _service;
+    /// <summary>The real qemu-img: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_service))]
+    private void RequireQemu() => _service = new QemuImgService(Prerequisites.RequireQemu());
 
     private async Task<string> NewImageAsync(DiskFormat format = DiskFormat.Qcow2, long capacity = SmallDisk)
     {
@@ -50,10 +49,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         return path;
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_fresh_image_has_no_snapshots()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var info = await _service!.GetInfoAsync(await NewImageAsync());
 
@@ -64,10 +63,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.True(info.ActualSizeBytes < SmallDisk, $"actual size {info.ActualSizeBytes} should be sparse");
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_created_snapshot_is_listed_back_by_name()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "avant-maj");
@@ -84,10 +83,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
             $"timestamp {snapshot.CreatedAt} should be recent, so the shell can order the list by it");
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Several_snapshots_coexist_and_are_all_listed()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "un");
@@ -99,10 +98,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Equal(new[] { "un", "deux", "trois" }, info.Snapshots.Select(s => s.Name));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Applying_a_snapshot_restores_the_state_it_captured()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         // Growing the image is a change the snapshot can be observed to undo; nothing here can write
         // into a guest filesystem, but the disk geometry is part of the captured state.
@@ -117,11 +116,11 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Equal(SmallDisk, (await _service.GetInfoAsync(path)).VirtualSizeBytes);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Applying_a_snapshot_keeps_it_available_for_next_time()
     {
         // The shell refreshes the list after a restore and must still show the snapshot afterwards.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "repere");
@@ -130,10 +129,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Single((await _service.GetInfoAsync(path)).Snapshots);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Deleting_a_snapshot_leaves_the_others_alone()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "garder");
@@ -145,10 +144,10 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Equal("garder", remaining.Name);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Deleting_a_snapshot_leaves_the_disk_itself_usable()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "jeter");
@@ -160,44 +159,44 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Empty(info.Snapshots);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Deleting_an_absent_snapshot_reports_a_failure()
     {
         // The snapshots view-model relies on this: when a snapshot covers only some disks of a machine,
         // it swallows this exception per disk so one missing name cannot abort the whole cleanup.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
 
         await Assert.ThrowsAsync<QemuImgException>(() => _service!.DeleteOfflineSnapshotAsync(path, "jamais-pris"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Applying_an_absent_snapshot_reports_a_failure()
     {
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
 
         await Assert.ThrowsAsync<QemuImgException>(() => _service!.ApplyOfflineSnapshotAsync(path, "jamais-pris"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_raw_image_cannot_hold_a_snapshot()
     {
         // Why the shell offers snapshots only for qcow2 disks and names the excluded ones.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync(DiskFormat.Raw);
 
         await Assert.ThrowsAsync<QemuImgException>(() => _service!.CreateOfflineSnapshotAsync(path, "impossible"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_snapshot_name_with_spaces_survives_the_round_trip()
     {
         // The name reaches qemu-img as one argument, so quoting must not split it.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
         await _service!.CreateOfflineSnapshotAsync(path, "avant la mise a jour");
@@ -206,13 +205,13 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Equal("avant la mise a jour", snapshot.Name);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task An_accented_snapshot_name_is_refused_rather_than_silently_corrupted()
     {
         // qemu-img on Windows receives its arguments through the ANSI code page and writes U+FFFD into
         // the image, so the name would come back unrecognisable. Proven by passing correct UTF-8 bytes
         // to qemu-img directly: it still stored the replacement character.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
 
@@ -255,12 +254,12 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Null(QemuImgService.ValidateSnapshotName(new string('a', 128)));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Snapshots_are_per_image_not_shared()
     {
         // A two-disk machine takes one snapshot per disk under the same name; they must stay independent
         // so a partial snapshot is detectable rather than silently global.
-        if (Available is null) return;
+        RequireQemu();
 
         var first = await NewImageAsync();
         var second = await NewImageAsync();
@@ -271,12 +270,12 @@ public class QemuImgSnapshotTests : IAsyncLifetime
         Assert.Empty((await _service.GetInfoAsync(second)).Snapshots);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Shrinking_a_disk_is_refused_rather_than_truncating_it()
     {
         // Not a snapshot rule, but the same service and the same stake: qemu-img cannot know where the
         // guest filesystem ends, so a shrink would quietly destroy data.
-        if (Available is null) return;
+        RequireQemu();
 
         var path = await NewImageAsync();
 

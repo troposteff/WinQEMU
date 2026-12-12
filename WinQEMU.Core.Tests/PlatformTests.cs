@@ -76,12 +76,10 @@ public class PlatformTests
     [Fact]
     public void A_foreign_guest_architecture_forces_emulation()
     {
-        // Skipped on ARM64 hosts, where aarch64 is the native architecture and the rule inverts.
-        if (RuntimeInformation.OSArchitecture == Architecture.Arm64)
-            return;
-
+        // The other PC's processor, whichever this one is: on an ARM64 host aarch64 is native and x86-64 is the foreign
+        // one (the test used to return there, and passed without checking anything).
         var vm = Fixtures.Vm();
-        vm.Architecture = GuestArchitecture.Aarch64;
+        vm.Architecture = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? GuestArchitecture.X86_64 : GuestArchitecture.Aarch64;
 
         Assert.Equal("tcg,thread=multi", Fixtures.Value(Fixtures.Build(vm), "-accel"));
     }

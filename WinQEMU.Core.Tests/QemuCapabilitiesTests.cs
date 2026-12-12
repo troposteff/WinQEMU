@@ -115,16 +115,14 @@ public class QemuCapabilitiesTests
     }
 
     [Trait("Category", "Integration")]
-    [Fact]
+    [RequiresFact(Prerequisite.QemuSystemX64)]
     public async Task The_real_binary_offers_q35_and_qemu64()
     {
         // Guards the parser against a change in QEMU's own output format: these two names have to survive
         // the round trip through the real help text.
-        var detection = await QemuLocator.DetectAsync();
-        if (detection.Installation is null)
-            return;
+        var installation = Prerequisites.RequireQemu(Prerequisite.QemuSystemX64);
 
-        var capabilities = await QemuCapabilities.ProbeAsync(detection.Installation, GuestArchitecture.X86_64);
+        var capabilities = await QemuCapabilities.ProbeAsync(installation, GuestArchitecture.X86_64);
 
         Assert.Contains("q35", capabilities.MachineTypes);
         Assert.Contains("qemu64", capabilities.CpuModels);

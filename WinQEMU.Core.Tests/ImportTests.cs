@@ -305,18 +305,12 @@ public class ImportTests : IAsyncLifetime
     private QemuImgService? _images;
     private string _qemuIo = string.Empty;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var installation = (await QemuLocator.DetectAsync()).Installation;
-        if (installation is not null)
-        {
-            _images = new QemuImgService(installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-        }
-
         _root = Path.Combine(Path.GetTempPath(), "winqemu-import-" + Guid.NewGuid().ToString("N"));
         _sources = Path.Combine(_root, "sources");
         Directory.CreateDirectory(_sources);
+        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()
@@ -326,7 +320,14 @@ public class ImportTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    private bool Available => _images is not null && File.Exists(_qemuIo);
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
+    }
 
     private VmLibrary Library => new(Path.Combine(_root, "library"), _images);
 
@@ -343,10 +344,10 @@ public class ImportTests : IAsyncLifetime
                && !(result.StandardOutput + result.StandardError).Contains("verification failed", StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_vmware_machine_with_a_snapshot_chain_comes_across_whole()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         // The base disk, then a delta on it as a VMware snapshot leaves: the .vmx names the delta.
         await _images!.CreateAsync(Source("disk.vmdk"), DiskFormat.Vmdk, SmallDisk);
         await Io(Source("disk.vmdk"), "write -P 0x11 0 64k");
@@ -392,10 +393,10 @@ public class ImportTests : IAsyncLifetime
         Assert.True(await Holds(Source("disk-000001.vmdk"), "0x22", "64k"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_virtualbox_machine_comes_across()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         await _images!.CreateAsync(Source("Ubuntu.vdi"), DiskFormat.Vdi, SmallDisk);
         await Io(Source("Ubuntu.vdi"), "write -P 0x33 0 64k");
         await File.WriteAllTextAsync(Source("Ubuntu.vbox"), """
@@ -423,12 +424,12 @@ public class ImportTests : IAsyncLifetime
         Assert.True(await Holds(vm.ResolvePath(vm.Disks[0].FileName), "0x33", "0"));
     }
 
-    [Theory]
+    [RequiresTheory(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     [InlineData(true, FirmwareType.Uefi)]
     [InlineData(false, FirmwareType.Bios)]
     public async Task A_lone_hyperv_disk_gets_the_firmware_its_partition_table_needs(bool gpt, FirmwareType expected)
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var raw = new byte[SmallDisk];
         if (gpt)
             Encoding.ASCII.GetBytes("EFI PART").CopyTo(raw, 512);
@@ -448,10 +449,10 @@ public class ImportTests : IAsyncLifetime
         Assert.Equal(DiskBus.Sata, vm.Disks[0].Bus);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_lone_linux_disk_from_hyperv_gets_virtio()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         // An Ubuntu 26.04 installed under Hyper-V has only hv_storvsc in its initramfs: on SATA it stopped
         // in emergency mode; on VirtIO, built into its kernel, it booted.
         var raw = new byte[SmallDisk];
@@ -472,10 +473,10 @@ public class ImportTests : IAsyncLifetime
         Assert.Equal("Importée d'une image disque", vm.Description[..27]);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_vmware_machine_still_open_is_refused()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         await _images!.CreateAsync(Source("disk.vmdk"), DiskFormat.Vmdk, SmallDisk);
         Directory.CreateDirectory(Source("disk.vmdk.lck"));
         await File.WriteAllTextAsync(Source("Ouverte.vmx"), """
@@ -489,10 +490,10 @@ public class ImportTests : IAsyncLifetime
         Assert.False(Directory.Exists(Path.Combine(_root, "library", "Ouverte")));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_missing_disk_is_refused_before_anything_is_created()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         await File.WriteAllTextAsync(Source("Vide.vmx"), """
             sata0:0.fileName = "absent.vmdk"
             """);

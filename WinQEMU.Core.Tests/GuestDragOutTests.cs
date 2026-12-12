@@ -95,24 +95,22 @@ public sealed class GuestDragOutTests : IDisposable
         Assert.DoesNotContain("exit 4", script);
     }
 
-    /// <summary>The setup as /bin/sh reads it (Git's sh here; skipped where there is none).</summary>
-    [Fact]
+    /// <summary>The setup as /bin/sh reads it (Git's sh here).</summary>
+    [RequiresFact(Prerequisite.PosixShell)]
     public void TheLinuxSetupIsValidShell()
     {
-        if (Tool("sh.exe") is not { } shell)
-            return;
+        var shell = Prerequisites.Require(Prerequisite.PosixShell);
         var script = Path.Combine(_folder, "setup.sh");
         File.WriteAllText(script, GuestDragOut.LinuxSetupScript, new UTF8Encoding(false));
         var (code, output) = Run(shell, "-n", script);
         Assert.True(code == 0, output);
     }
 
-    /// <summary>The program's file list from the text/uri-list it is given, run by Python (skipped where there is none).</summary>
-    [Fact]
+    /// <summary>The program's file list from the text/uri-list it is given, run by Python.</summary>
+    [RequiresFact(Prerequisite.Python)]
     public void TheLinuxProgramReadsFileUrisOnly()
     {
-        if (Tool("python.exe") is not { } python)
-            return;
+        var python = Prerequisites.Require(Prerequisite.Python);
         var program = Path.Combine(_folder, "dragout.py");
         File.WriteAllText(program, GuestDragOut.LinuxHelperSource, new UTF8Encoding(false));
         var check = Path.Combine(_folder, "check.py");
@@ -130,12 +128,6 @@ public sealed class GuestDragOutTests : IDisposable
         Assert.True(code == 0, output);
         Assert.Equal("/home/alex/Bureau/a b.txt|/home/alex/été", output.Trim());
     }
-
-    private static string? Tool(string name) =>
-        new[] { Path.Combine(@"C:\Program Files\Git\usr\bin", name) }
-            .Concat((Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator)
-                .Select(folder => Path.Combine(folder.Trim('"'), name)))
-            .FirstOrDefault(path => File.Exists(path) && !path.Contains("WindowsApps", StringComparison.OrdinalIgnoreCase));
 
     private static (int Code, string Output) Run(string program, params string[] arguments)
     {

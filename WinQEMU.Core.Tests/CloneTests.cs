@@ -50,18 +50,12 @@ public class CloneTests : IAsyncLifetime
     private QemuImgService? _images;
     private string _qemuIo = string.Empty;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var installation = (await QemuLocator.DetectAsync()).Installation;
-        if (installation is not null)
-        {
-            _images = new QemuImgService(installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-        }
-
         _root = Path.Combine(Path.GetTempPath(), "winqemu-clone-" + Guid.NewGuid().ToString("N"));
         _sourceFolder = Path.Combine(_root, "Source");
         Directory.CreateDirectory(_sourceFolder);
+        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()
@@ -71,7 +65,14 @@ public class CloneTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    private bool Available => _images is not null && File.Exists(_qemuIo);
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
+    }
 
     private VmLibrary Library => new(_root, _images);
 
@@ -111,10 +112,10 @@ public class CloneTests : IAsyncLifetime
         return vm;
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task The_clone_holds_the_current_contents_in_one_standalone_image()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
 
         var clone = await Library.CloneAsync(source, "Copie");
@@ -134,10 +135,10 @@ public class CloneTests : IAsyncLifetime
         Assert.Empty(info.Snapshots);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Writing_to_the_original_afterwards_does_not_reach_the_clone()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
         var clone = await Library.CloneAsync(source, "Copie");
 
@@ -149,10 +150,10 @@ public class CloneTests : IAsyncLifetime
         Assert.True(await Holds(path, "0x11", "0"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task The_clone_gets_its_own_identity_and_leaves_the_original_untouched()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
 
         var clone = await Library.CloneAsync(source, "Copie");
@@ -181,10 +182,10 @@ public class CloneTests : IAsyncLifetime
         Assert.Equal(2, machines.Select(m => m.Id).Distinct().Count());
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_disk_attached_from_outside_the_folder_is_copied_not_shared()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var external = Path.Combine(_root, "external.qcow2");
         await _images!.CreateAsync(external, DiskFormat.Qcow2, SmallDisk);
         await Io(external, "write -P 0x55 0 64k");
@@ -201,10 +202,10 @@ public class CloneTests : IAsyncLifetime
         Assert.True(await Holds(path, "0x55", "0"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task The_uefi_variable_store_comes_along()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
         await File.WriteAllBytesAsync(QemuArgumentBuilder.GetUefiVarsPath(source), new byte[] { 1, 2, 3 });
 
@@ -213,10 +214,10 @@ public class CloneTests : IAsyncLifetime
         Assert.Equal(new byte[] { 1, 2, 3 }, await File.ReadAllBytesAsync(QemuArgumentBuilder.GetUefiVarsPath(clone)));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Progress_rises_to_completion()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
         var reports = new RecordingProgress();
 
@@ -227,10 +228,10 @@ public class CloneTests : IAsyncLifetime
         Assert.Equal(reports.Values.OrderBy(v => v), reports.Values);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_missing_disk_fails_before_anything_is_created()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = Fixtures.Vm("Source");
         source.FolderPath = _sourceFolder;
 
@@ -239,10 +240,10 @@ public class CloneTests : IAsyncLifetime
         Assert.False(Directory.Exists(Path.Combine(_root, "Copie")));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Cancelling_midway_removes_the_half_made_clone()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
         await _images!.CreateAsync(InSource("disk1.qcow2"), DiskFormat.Qcow2, SmallDisk);
         source.Disks.Add(new DiskConfig { Id = "disk1", FileName = "disk1.qcow2" });
@@ -258,10 +259,10 @@ public class CloneTests : IAsyncLifetime
         Assert.True(File.Exists(InSource("disk0-Test.qcow2")));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task An_unusable_name_is_refused()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var source = await SourceWithOverlayAsync();
 
         await Assert.ThrowsAsync<ArgumentException>(() => Library.CloneAsync(source, "CON"));

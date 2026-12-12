@@ -1,0 +1,3 @@
+# The fewest tests a run may report (tools/Assert-TestRun.ps1): fewer means tests were lost. Raise it when tests are
+# added; lower it only in the change that removes tests on purpose.
+917

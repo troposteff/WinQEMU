@@ -26,21 +26,18 @@ public class OpticalDriveTests
 }
 
 /// <summary>
-/// The disc of an ARM machine changed while it runs, against a real qemu-system-aarch64. Skipped when QEMU, or its
-/// ARM64 emulator, is not installed.
+/// The disc of an ARM machine changed while it runs, against a real qemu-system-aarch64. Without it the test fails
+/// (Prerequisites).
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class ArmOpticalDriveTests : IAsyncLifetime
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "winqemu-cd-" + Guid.NewGuid().ToString("N"));
-    private string? _emulator;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         Directory.CreateDirectory(_folder);
-        var installation = (await QemuLocator.DetectAsync()).Installation;
-        if (installation?.SupportsArchitecture(GuestArchitecture.Aarch64) == true)
-            _emulator = installation.GetSystemBinary(GuestArchitecture.Aarch64);
+        return Task.CompletedTask;
     }
 
     public async Task DisposeAsync()
@@ -60,11 +57,10 @@ public sealed class ArmOpticalDriveTests : IAsyncLifetime
         }
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuSystemAarch64)]
     public async Task A_disc_in_usb_storage_is_changed_through_the_SCSI_drive_inside_it()
     {
-        if (_emulator is null)
-            return;
+        var emulator = Prerequisites.Require(Prerequisite.QemuSystemAarch64);
         var first = Path.Combine(_folder, "first.iso");
         var second = Path.Combine(_folder, "second.iso");
         File.WriteAllBytes(first, new byte[2 * 1024 * 1024]);
@@ -76,7 +72,7 @@ public sealed class ArmOpticalDriveTests : IAsyncLifetime
         listener.Stop();
 
         // As QemuArgumentBuilder writes an ARM machine's drive: a 'virt' board has no IDE, the disc is usb-storage's.
-        var start = new ProcessStartInfo(_emulator)
+        var start = new ProcessStartInfo(emulator)
         {
             UseShellExecute = false,
             CreateNoWindow = true,

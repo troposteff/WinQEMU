@@ -30,6 +30,10 @@ jobs:
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # A missing prerequisite fails its tests (WinQEMU.Core.Tests/Infrastructure/Prerequisites.cs); here QEMU is the
+      # one installed below, named rather than searched for, and every test asking for it is logged for the check.
+      WINQEMU_TEST_QEMU_DIR: C:\Program Files\qemu
+      WINQEMU_TEST_PREREQUISITES_LOG: ${{ github.workspace }}\TestResults\prerequisites.json
     steps:
       - uses: actions/checkout@v7
 
@@ -37,14 +41,25 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # Without QEMU the tests that drive the real qemu-img return early and pass vacuously, and those
-      # are the ones guarding the snapshot chains against data loss. QemuLocator finds this install
-      # under Program Files, as it would on a user's machine.
+      # Pinned: weilnetz's builds of 01/12/2026 and 05/12 installed fine but were turned down by WinQEMU's detection
+      # (the first no longer answered --version within 10 s here), and the tests that need QEMU returned early and
+      # passed for ten days with nobody told. 2026.8.11 is QEMU 11.1.0, the one WinQEMU is developed and checked against. Moving to a newer
+      # build is a change of its own, which this workflow then tests.
       - name: Install QEMU
-        run: choco install qemu --no-progress -y
+        run: choco install qemu --version 2026.8.11 --no-progress -y
+
+      - name: Verify test prerequisites
+        shell: pwsh
+        run: ./tools/Test-Prerequisites.ps1
 
       - name: Test core
         run: dotnet test WinQEMU.Core.Tests -c Debug --logger "trx;LogFileName=core.trx" --results-directory TestResults
+
+      # dotnet test is green when nothing failed, not when everything ran: no skipped test, no lost test, no
+      # prerequisite missing.
+      - name: Check that every test ran
+        shell: pwsh
+        run: ./tools/Assert-TestRun.ps1 -Trx TestResults/core.trx -Prerequisites TestResults/prerequisites.json
 
       # The shell has no tests; building it still catches XAML compiler failures, which exit with no
       # diagnostic at all (IsEnabled bound on a Panel, for one).

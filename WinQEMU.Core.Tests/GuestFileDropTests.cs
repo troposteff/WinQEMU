@@ -137,12 +137,10 @@ public sealed class GuestFileDropTests : IAsyncLifetime
         Assert.Equal(shown, GuestFileDrop.GuestMessage(sent));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.Perl)]
     public void The_linux_receiver_is_valid_perl()
     {
-        var perl = FindPerl();
-        if (perl is null)
-            return;
+        var perl = Prerequisites.Require(Prerequisite.Perl);
         var script = Path.Combine(_folder, "receiver.pl");
         File.WriteAllText(script, GuestFileDrop.LinuxReceiver);
         var check = Process.Start(new ProcessStartInfo(perl, $"-c \"{script}\"")
@@ -309,18 +307,6 @@ public sealed class GuestFileDropTests : IAsyncLifetime
             if (!receiver.WaitForExit(30000))
                 receiver.Kill();
         }
-    }
-
-    private static string? FindPerl()
-    {
-        foreach (var folder in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator)
-                     .Append(@"C:\Program Files\Git\usr\bin"))
-        {
-            var candidate = Path.Combine(folder.Trim('"'), "perl.exe");
-            if (File.Exists(candidate))
-                return candidate;
-        }
-        return null;
     }
 
     /// <summary>Reports at once, on the sending thread (System.Progress posts to a context, too late to cancel).</summary>

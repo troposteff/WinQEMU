@@ -83,17 +83,11 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
     private QemuImgService? _images;
     private string _qemuIo = string.Empty;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
-        var installation = (await QemuLocator.DetectAsync()).Installation;
-        if (installation is not null)
-        {
-            _images = new QemuImgService(installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-        }
-
         _folder = Path.Combine(Path.GetTempPath(), "winqemu-live-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_folder);
+        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()
@@ -103,7 +97,14 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    private bool Available => _images is not null && File.Exists(_qemuIo);
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
+    }
 
     private Task Io(string file, string command) =>
         ProcessRunner.RunAsync(_qemuIo, new[] { "-c", command, Path.Combine(_folder, file) }, CancellationToken.None);
@@ -137,10 +138,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
         return vm;
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Restoring_the_first_snapshot_discards_it_and_everything_after()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await ThreeLevelsAsync();
 
         await new LiveSnapshotOperations(_images!).RevertAsync(vm, "Test 1");
@@ -153,10 +154,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
         Assert.True(await Holds("disk0.qcow2", "0x00", "64k"));   // Written after Test 1: gone.
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Restoring_the_latest_snapshot_only_undoes_the_top_level()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await ThreeLevelsAsync();
 
         await new LiveSnapshotOperations(_images!).RevertAsync(vm, "Test 2");
@@ -166,10 +167,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
         Assert.True(await Holds("disk0-Test 1.qcow2", "0x00", "128k"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Deleting_a_middle_snapshot_keeps_every_byte_and_the_chain_readable()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await ThreeLevelsAsync();
 
         await new LiveSnapshotOperations(_images!).MergeAsync(vm, "Test 1");
@@ -181,10 +182,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
         Assert.True(await Holds("disk0-Test 2.qcow2", "0x33", "128k"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Deleting_the_latest_snapshot_folds_it_into_the_level_below()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await ThreeLevelsAsync();
 
         await new LiveSnapshotOperations(_images!).MergeAsync(vm, "Test 2");
@@ -195,10 +196,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
 
     // The overlay above was rebased onto the bare name "deb.qcow2", looked for in the VM folder where it is not:
     // "Could not open backing file" at the next start.
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Deleting_a_snapshot_over_an_image_attached_from_elsewhere_keeps_the_chain_readable()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var outside = Directory.CreateDirectory(Path.Combine(_folder, "img")).FullName;
         var vmFolder = Directory.CreateDirectory(Path.Combine(_folder, "vm")).FullName;
         var vm = Fixtures.Vm();
@@ -224,10 +225,10 @@ public class LiveSnapshotOperationTests : IAsyncLifetime
     }
 
     // Disk by disk, the first disk was restored (its newer data gone) before the second one failed.
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_restore_that_cannot_be_done_on_every_disk_changes_none()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await ThreeLevelsAsync();
         var second = new DiskConfig { Id = "disk1", FileName = "disk1.qcow2" };
         vm.Disks.Add(second);

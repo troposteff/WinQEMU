@@ -5,7 +5,7 @@ using WinQEMU.Core.Services;
 
 namespace WinQEMU.Core.Tests;
 
-/// <summary>Compaction on a real qcow2 image with the real qemu-img and qemu-io (skipped without QEMU).</summary>
+/// <summary>Compaction on a real qcow2 image with the real qemu-img and qemu-io (failed without them: Prerequisites).</summary>
 [Trait("Category", "Integration")]
 public sealed class DiskCompactionTests : IAsyncLifetime
 {
@@ -13,15 +13,19 @@ public sealed class DiskCompactionTests : IAsyncLifetime
     private QemuImgService? _images;
     private string? _qemuIo;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         Directory.CreateDirectory(_folder);
-        if ((await QemuLocator.DetectAsync()).Installation is { } installation)
-        {
-            _images = new QemuImgService(installation);
-            var io = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-            _qemuIo = File.Exists(io) ? io : null;
-        }
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
     }
 
     public Task DisposeAsync()
@@ -38,11 +42,10 @@ public sealed class DiskCompactionTests : IAsyncLifetime
         Assert.Equal(0, process.ExitCode);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Clusters_written_with_zeros_are_given_back_and_the_data_stays()
     {
-        if (_images is null || _qemuIo is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var image = Path.Combine(_folder, "disk0.qcow2");
         await _images.CreateAsync(image, DiskFormat.Qcow2, 64L << 20, backingFile: null);
         Io(image, "write -P 0x5a 0 8M");
@@ -54,7 +57,7 @@ public sealed class DiskCompactionTests : IAsyncLifetime
         var result = await DiskCompaction.CompactAsync(_images, image);
 
         Assert.True(result.BytesAfter < result.BytesBefore / 3, $"{result.BytesBefore} -> {result.BytesAfter}");
-        using var compare = Process.Start(new ProcessStartInfo(Path.Combine(Path.GetDirectoryName(_qemuIo)!, "qemu-img.exe"))
+        using var compare = Process.Start(new ProcessStartInfo(Prerequisites.Require(Prerequisite.QemuImg))
             { ArgumentList = { "compare", reference, image }, UseShellExecute = false, RedirectStandardOutput = true })!;
         compare.StandardOutput.ReadToEnd();
         compare.WaitForExit();
@@ -68,11 +71,10 @@ public sealed class DiskCompactionTests : IAsyncLifetime
     /// moving anything (measured: held with or without sharing for reading; held with delete sharing, the replacement
     /// succeeds). The disk must stay as it was, and the copy must not be left beside it.
     /// </summary>
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_disk_held_by_another_program_is_left_as_it_was()
     {
-        if (_images is null || _qemuIo is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var image = Path.Combine(_folder, "disk0.qcow2");
         await _images.CreateAsync(image, DiskFormat.Qcow2, 64L << 20, backingFile: null);
         Io(image, "write -P 0x5a 0 8M");
@@ -87,11 +89,10 @@ public sealed class DiskCompactionTests : IAsyncLifetime
         Assert.False(File.Exists(image + ".precompact"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_disk_with_snapshots_an_overlay_or_a_linked_clone_is_refused()
     {
-        if (_images is null)
-            return;
+        RequireQemu();
         var image = Path.Combine(_folder, "disk0.qcow2");
         await _images.CreateAsync(image, DiskFormat.Qcow2, 64L << 20, backingFile: null);
         var config = new VmConfig { FolderPath = _folder };

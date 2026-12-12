@@ -63,15 +63,10 @@ public sealed class EncryptionTests : IAsyncLifetime
     private QemuImgService? _clear;
     private string _qemuIo = string.Empty;
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         Directory.CreateDirectory(_folder);
-        _installation = (await QemuLocator.DetectAsync()).Installation;
-        if (_installation is not null)
-        {
-            _clear = new QemuImgService(_installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(_installation.QemuImgPath)!, "qemu-io.exe");
-        }
+        return Task.CompletedTask;
     }
 
     public Task DisposeAsync()
@@ -81,7 +76,15 @@ public sealed class EncryptionTests : IAsyncLifetime
         return Task.CompletedTask;
     }
 
-    private bool Available => _clear is not null && File.Exists(_qemuIo);
+    /// <summary>The real qemu-img and the QEMU programs named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_installation), nameof(_clear))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _installation = Prerequisites.RequireQemu(also);
+        _clear = new QemuImgService(_installation);
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
+    }
     private QemuImgService Keyed => _clear!.WithKey(Key);
     private string At(string file) => Path.Combine(_folder, file);
 
@@ -117,10 +120,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         return vm;
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_keyed_service_creates_encrypted_images_and_never_passes_the_password()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var keyed = Keyed;
         await keyed.CreateAsync(At("a.qcow2"), DiskFormat.Qcow2, Size);
         AssertNoPassword(keyed);
@@ -142,10 +145,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         await Assert.ThrowsAsync<InvalidOperationException>(() => keyed.CreateAsync(At("b.img"), DiskFormat.Raw, Size));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Offline_snapshots_work_on_encrypted_images()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         await EncryptedMachineAsync();
         var keyed = Keyed;
 
@@ -162,10 +165,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         AssertNoPassword(keyed);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Live_snapshot_levels_are_encrypted_and_revert_and_merge_with_the_key()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await EncryptedMachineAsync();
         var disk = vm.Disks[0];
         var keyed = Keyed;
@@ -192,10 +195,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         AssertNoPassword(keyed);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Encrypting_then_decrypting_a_machine_keeps_its_data_and_drops_the_clear_images()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = Fixtures.Vm();
         vm.FolderPath = _folder;
         await _clear!.CreateAsync(At("disk0.qcow2"), DiskFormat.Qcow2, Size);
@@ -231,10 +234,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         Assert.Single(Directory.GetFiles(_folder, "*.qcow2"));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Changing_the_password_rekeys_every_level_and_keeps_snapshots()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         var vm = await EncryptedMachineAsync();
         await Keyed.CreateOfflineSnapshotAsync(At("disk0.qcow2"), "Garde");
         await Keyed.CreateAsync(At("disk0-A.qcow2"), DiskFormat.Qcow2, Size, "disk0.qcow2");
@@ -257,10 +260,10 @@ public sealed class EncryptionTests : IAsyncLifetime
         return output.Contains("read 65536/65536", StringComparison.Ordinal) && !output.Contains("verification failed", StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Clones_and_compaction_stay_encrypted()
     {
-        if (!Available) return;
+        RequireQemu(Prerequisite.QemuIo);
         await EncryptedMachineAsync();
         await Keyed.ConvertAsync(At("disk0.qcow2"), At("copy.qcow2"), DiskFormat.Qcow2);
         Assert.True(await _clear!.IsEncryptedAsync(At("copy.qcow2")));
@@ -300,10 +303,10 @@ public sealed class EncryptionTests : IAsyncLifetime
     /// The whole path through a real QEMU: the session serves the password on a pipe, QEMU opens the encrypted disk,
     /// a live snapshot gives it an encrypted overlay, and after power-off the chain opens with the key, the base intact.
     /// </summary>
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo, Prerequisite.QemuSystemX64)]
     public async Task A_running_machine_opens_its_encrypted_disk_and_snapshots_it_encrypted()
     {
-        if (!Available || !_installation!.SupportsArchitecture(GuestArchitecture.X86_64)) return;
+        RequireQemu(Prerequisite.QemuIo, Prerequisite.QemuSystemX64);
         var vm = await EncryptedMachineAsync();
         vm.Firmware = FirmwareType.Bios;
         vm.Accelerator = AcceleratorType.Tcg;
@@ -364,9 +367,21 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         Directory.CreateDirectory(_root);
-        _manager = new VmManager(new AppSettings { LibraryRoot = _root });
+        _manager = new VmManager(new AppSettings { LibraryRoot = _root, QemuDirectory = Prerequisites.QemuDirectoryForSettings });
         await _manager.InitializeAsync();
         _clear = _manager.DiskService;
+    }
+
+    /// <summary>
+    /// The real qemu-img, as the manager found it: missing, the test fails and says why (Prerequisites). The manager is
+    /// given the folder the tests found, so it cannot quietly use another QEMU.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_clear))]
+    private void RequireQemu()
+    {
+        Prerequisites.RequireQemu();
+        _clear = _manager.DiskService
+            ?? throw new InvalidOperationException("The tests found qemu-img, but the manager did not, in " + Prerequisites.QemuDirectoryForSettings);
     }
 
     public async Task DisposeAsync()
@@ -393,10 +408,10 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
         return vm;
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task The_prompt_is_asked_again_after_a_wrong_password_and_cancel_stops()
     {
-        if (_clear is null) return;
+        RequireQemu();
         var vm = await CreateAsync(remember: false);
         Assert.True(vm.DisksEncrypted);
         Assert.True(await _clear.IsEncryptedAsync(vm.ResolvePath(vm.Disks[0].FileName)));
@@ -404,7 +419,7 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
         Assert.True(_manager.IsUnlocked(vm));   // Given in the wizard: kept for this run.
 
         // A new run of WinQEMU: nothing in memory.
-        var fresh = new VmManager(new AppSettings { LibraryRoot = _root });
+        var fresh = new VmManager(new AppSettings { LibraryRoot = _root, QemuDirectory = Prerequisites.QemuDirectoryForSettings });
         await fresh.InitializeAsync();
         var machine = Assert.Single(fresh.VirtualMachines);
         Assert.Throws<DiskPasswordException>(() => fresh.ImagesFor(machine));
@@ -420,7 +435,7 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
         Assert.NotNull(fresh.ImagesFor(machine).Key);
         Assert.False(fresh.IsDiskPasswordRemembered(machine));
 
-        var other = new VmManager(new AppSettings { LibraryRoot = _root });
+        var other = new VmManager(new AppSettings { LibraryRoot = _root, QemuDirectory = Prerequisites.QemuDirectoryForSettings });
         await other.InitializeAsync();
         other.DiskPasswordPrompt = (_, _) => Task.FromResult<DiskPasswordAnswer?>(null);
         await Assert.ThrowsAsync<DiskUnlockCanceledException>(() => other.UnlockAsync(other.VirtualMachines[0]));
@@ -430,14 +445,14 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
         await other.DisposeAsync();
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task A_remembered_password_unlocks_without_asking_until_forgotten()
     {
-        if (_clear is null) return;
+        RequireQemu();
         var vm = await CreateAsync(remember: true);
         Assert.True(_manager.IsDiskPasswordRemembered(vm));
 
-        var fresh = new VmManager(new AppSettings { LibraryRoot = _root });
+        var fresh = new VmManager(new AppSettings { LibraryRoot = _root, QemuDirectory = Prerequisites.QemuDirectoryForSettings });
         await fresh.InitializeAsync();
         var machine = Assert.Single(fresh.VirtualMachines);
         Assert.NotNull(await fresh.UnlockAsync(machine, interactive: false));
@@ -448,10 +463,10 @@ public sealed class EncryptedMachineTests : IAsyncLifetime
         await fresh.DisposeAsync();
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg)]
     public async Task Clones_of_an_encrypted_machine_are_encrypted_with_its_password()
     {
-        if (_clear is null) return;
+        RequireQemu();
         var vm = await CreateAsync(remember: false);
 
         var copy = await _manager.CloneVirtualMachineAsync(vm, "Copie");

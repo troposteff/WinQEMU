@@ -6,7 +6,7 @@ namespace WinQEMU.Core.Tests;
 
 /// <summary>
 /// Overlays whose header names their base absolutely, as QEMU writes a live snapshot's, made to follow the descriptor
-/// (BackingNames), against the real qemu-img and qemu-io (skipped without QEMU).
+/// (BackingNames), against the real qemu-img and qemu-io (failed without them: Prerequisites).
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class BackingNameTests : IAsyncLifetime
@@ -17,16 +17,19 @@ public sealed class BackingNameTests : IAsyncLifetime
     private string _qemuIo = string.Empty;
     private readonly List<string> _log = new();
 
-    public async Task InitializeAsync()
+    public Task InitializeAsync()
     {
         Directory.CreateDirectory(_root);
-        if ((await QemuLocator.DetectAsync()).Installation is { } installation)
-        {
-            _images = new QemuImgService(installation);
-            _qemuIo = Path.Combine(Path.GetDirectoryName(installation.QemuImgPath)!, "qemu-io.exe");
-            if (!File.Exists(_qemuIo))
-                _images = null;
-        }
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The real qemu-img, and qemu-io when named: missing, the test fails and says why (Prerequisites).</summary>
+    [System.Diagnostics.CodeAnalysis.MemberNotNull(nameof(_images))]
+    private void RequireQemu(params Prerequisite[] also)
+    {
+        _images = new QemuImgService(Prerequisites.RequireQemu(also));
+        if (also.Contains(Prerequisite.QemuIo))
+            _qemuIo = Prerequisites.Require(Prerequisite.QemuIo);
     }
 
     public Task DisposeAsync()
@@ -86,11 +89,10 @@ public sealed class BackingNameTests : IAsyncLifetime
             File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_moved_library_starts_reading_its_own_base()
     {
-        if (_images is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = Path.Combine(_root, "C", "Debian");
         var config = await MachineIn(original, 0x5a);
         var moved = Path.Combine(_root, "D", "Debian");
@@ -106,11 +108,10 @@ public sealed class BackingNameTests : IAsyncLifetime
         Assert.True(Reads(Io(overlay, "read -P 0x5a 0 1M")));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_copied_library_no_longer_reads_the_original()
     {
-        if (_images is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = Path.Combine(_root, "C", "Debian");
         var config = await MachineIn(original, 0x5a);
         var copied = Path.Combine(_root, "D", "Debian");
@@ -132,18 +133,17 @@ public sealed class BackingNameTests : IAsyncLifetime
     /// The worst of it: on a copied library never started since, merging a snapshot (qemu-img commit follows the header)
     /// wrote into the original's disk. The images the shell gets for a stopped machine come repaired.
     /// </summary>
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task Merging_a_snapshot_of_a_copy_never_writes_into_the_original()
     {
-        if (_images is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var original = Path.Combine(_root, "C", "Debian");
         var config = await MachineIn(original, 0x5a);
         var copied = Path.Combine(_root, "D", "Debian");
         CopyFolder(original, copied);
         Io(Path.Combine(copied, "disk0-Avant.qcow2"), "write -P 0x77 0 1M");
 
-        var manager = new WinQEMU.Core.Services.VmManager(new WinQEMU.Core.Services.AppSettings { LibraryRoot = Path.Combine(_root, "lib") });
+        var manager = new WinQEMU.Core.Services.VmManager(new WinQEMU.Core.Services.AppSettings { LibraryRoot = Path.Combine(_root, "lib"), QemuDirectory = Prerequisites.QemuDirectoryForSettings });
         await manager.InitializeAsync();
         var copy = At(config, copied);
         var images = await manager.ImagesForAsync(copy);
@@ -153,22 +153,20 @@ public sealed class BackingNameTests : IAsyncLifetime
         Assert.True(Reads(Io(Path.Combine(copied, "disk0.qcow2"), "read -P 0x77 0 1M")), "the merge went into the copy's own disk");
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_second_repair_rewrites_nothing()
     {
-        if (_images is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var config = await MachineIn(Path.Combine(_root, "Debian"), 0x5a);
 
         Assert.Equal(1, await BackingNames.RepairAsync(config, _images, _log.Add));
         Assert.Equal(0, await BackingNames.RepairAsync(config, _images, _log.Add));
     }
 
-    [Fact]
+    [RequiresFact(Prerequisite.QemuImg, Prerequisite.QemuIo)]
     public async Task A_base_outside_the_machine_folder_is_named_absolutely()
     {
-        if (_images is null)
-            return;
+        RequireQemu(Prerequisite.QemuIo);
         var images = Path.Combine(_root, "Images");
         Directory.CreateDirectory(images);
         var basePath = Path.Combine(images, "deb.qcow2");

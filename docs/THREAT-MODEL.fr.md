@@ -252,16 +252,6 @@ Un administrateur malveillant de l'hôte, un noyau hôte compromis et les vulné
 
 ## Annexe B — Correspondance avec l'audit initial (informative)
 
-Les références ci-dessous proviennent de l'état des lieux du 11 décembre 2026. Elles ne constituent ni une contre-expertise ni une affirmation que les anomalies sont encore présentes. La branche `security/unix-socket-channels` était hors périmètre de cet audit ; son efficacité et son éventuelle fusion doivent être vérifiées séparément.
-
-| Anomalies de l'audit | Orientation du modèle |
-|---|---|
-| A-03, A-20 | Protection des canaux locaux et de leurs accès (§2, §5) |
-| A-04, A-21, A-25 | Validation des imports, chemins et paramètres (§3) |
-| A-07, A-08, A-09, A-31, A-32, A-33, A-37 | Respect des privilèges et protections des invités (§4) |
-| A-10, A-23, A-24 | Données invitées non fiables et robustesse des interfaces (§1) |
-| A-17 | Absence de propagation involontaire des données entre VM (§1, §5) |
-| A-22 | Respect des règles de pare-feu existantes (§5) |
-| A-01, A-38, A-41 | Fiabilité des validations et maîtrise de la chaîne de livraison (§6, `PRINCIPLES.fr.md`) |
+L'état des lieux du 11 décembre 2026 a servi de point de départ à ce modèle. Ce rapport n'est pas publié. Ses constats relatifs à la sécurité sont suivis de manière confidentielle, conformément à la politique de sécurité du projet (`SECURITY.md`) ; les autres figurent dans le registre public des écarts. Ces constats ne constituent ni une contre-expertise ni une affirmation que les anomalies sont encore présentes : chacun doit être vérifié sur la version actuelle du code avant d'être traité.
 
 Les critères d'acceptation, mesures techniques, essais de sécurité et priorités de correction doivent être définis dans les spécifications et le registre des écarts. La présente version ne fixe pas de solution d'implémentation particulière ni de calendrier de correction.

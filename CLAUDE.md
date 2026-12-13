@@ -430,8 +430,7 @@ Prises avec l'utilisateur ; ne pas les remettre en cause sans raison nouvelle.
   `guest-exec` en root, et aurait pu piloter l'agent, le QMP ou le commutateur d'une autre machine. Le reste de 127.0.0.0/8
   est du bouclage sous Windows sans réglage, et aucun invité ne le nomme : depuis l'invité, les quatre ports refusés ;
   agent, partages, presse-papiers et commutateur marchent. **Seul WebDAV reste sur 127.0.0.1**, exprès (l'invité Windows
-  le joint par 10.0.2.2, derrière un secret). **Limite connue** : un autre compte de ce PC peut encore s'y connecter (QEMU
-  n'a pas de tube nommé réutilisable pour ces canaux).
+  le joint par 10.0.2.2, derrière un secret).
 - **QEMU : détecter et guider, jamais embarquer ni télécharger.** `QemuLocator` explore et explique les
   échecs ; l'utilisateur peut désigner un dossier.
 
@@ -1273,7 +1272,7 @@ Hôte vers invité seulement. `Sharing.GuestFileDrop`, état par machine dans `M
   utilisateur créer des fichiers dans un nouveau dossier, et le nom du récepteur est public ; un utilisateur standard de
   l'invité pouvait y poser `WinQemuDrop-<hash>.dll`, que SYSTEM chargeait sans compiler (même chose pour l'émetteur, le
   programme du glisser lancé à chaque ouverture de session, `SetResolution.exe`). Chaque script SYSTEM le donne d'abord à
-  SYSTEM, sans héritage : Administrateurs contrôle total, Utilisateurs lecture et exécution, `dragout.txt` modifiable. La
+  SYSTEM, sans héritage, les utilisateurs n'y ayant que des droits restreints. La
   première fois, les programmes présents sont arrêtés, supprimés et recompilés ; un qui ne se supprime pas (récepteur
   bloqué) fait échouer sans verrouiller, réessayé la fois suivante. Vérifié sur Windows 11 (droits relus, glisser relancé,
   dépôt d'un fichier au nom accentué : récepteur recompilé, empreinte identique).
@@ -1361,7 +1360,7 @@ invité), `MainWindow.DragOut` et `Controls.GuestDragSource` (côté PC), `VmCon
   WinForms, compilé par l'agent avec le .NET Framework de Windows, tâche `WinQEMU-DragOut` du groupe Users à l'ouverture
   de session) pose, tant qu'un bouton est tenu et que le pointeur est **sur le bord de l'écran**, une fenêtre presque
   invisible (16 × 16, opacité 0,01, `AllowDrop`) sous le pointeur ; au `DragEnter` il écrit la liste dans
-  `C:\ProgramData\WinQEMU\dragout.txt` (droits des Users par `icacls`), lue par l'agent (`guest-file-read`, aucun
+  `C:\ProgramData\WinQEMU\dragout.txt`, lue par l'agent (`guest-file-read`, aucun
   processus lancé). Le dépôt sur cette fenêtre ne fait rien : les fichiers restent.
 - **La fenêtre suit le pointeur le long du bord**, et un `SetCursorPos` sur place fait regarder OLE sous le pointeur :
   entre la sortie de la console et la reprise du glisser par ce PC (≈ 1,5 s), le pointeur de l'invité suit celui du PC,
@@ -1507,9 +1506,8 @@ invité), `MainWindow.DragOut` et `Controls.GuestDragSource` (côté PC), `VmCon
   pas cette restriction). Tout script lancé par l'agent qui crée un fichier destiné à l'utilisateur doit s'en méfier.
   **Aucune session n'est attendue** : l'agent répond bien avant l'ouverture de session, que l'autostart
   couvre ; une première version attendait une session, abandonnait au bout de 5 min, et une ouverture plus tardive ne
-  prenait jamais de glisser. Pour la même raison la liste (`dragout.txt`) est créée par l'installation, root, **mode 666** :
-  le programme tourne au nom de qui ouvre la session, et la liste ne nomme que des fichiers que l'hôte copie pour son
-  propre utilisateur (qui lit déjà tout l'invité par l'agent) ; un utilisateur de l'invité qui l'écrirait ne recevrait rien.
+  prenait jamais de glisser. Pour la même raison la liste (`dragout.txt`) est créée par l'installation, et non par le programme,
+  qui tourne au nom de qui ouvre la session.
   **Vérifié dans l'app sur une copie d'Ubuntu 26.04 (GNOME, Wayland), 09/11/2026**, glisser simulé vers l'Explorateur :
   fichier de 60 Mo et dossier avec sous-dossier et nom accentué (SHA-256 identiques), dix glissers de suite dont un dépôt
   dans l'invité entre deux, Échap (rien dans la destination, dossier de travail supprimé, aucun émetteur resté), relâché

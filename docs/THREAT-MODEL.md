@@ -252,16 +252,6 @@ A malicious host administrator, a compromised host kernel and unknown platform v
 
 ## Appendix B — Mapping to the initial audit (informative)
 
-The references below come from the assessment of 11 December 2026. They are neither an independent re-assessment nor a statement that the findings are still present. The `security/unix-socket-channels` branch was outside the scope of that audit; its effectiveness and possible merge must be checked separately.
-
-| Audit findings | Direction in the model |
-|---|---|
-| A-03, A-20 | Protection of local channels and of access to them (§2, §5) |
-| A-04, A-21, A-25 | Validation of imports, paths and parameters (§3) |
-| A-07, A-08, A-09, A-31, A-32, A-33, A-37 | Respect of guest privileges and protections (§4) |
-| A-10, A-23, A-24 | Untrusted guest data and robustness of the interfaces (§1) |
-| A-17 | No unintended propagation of data between VMs (§1, §5) |
-| A-22 | Respect of existing firewall rules (§5) |
-| A-01, A-38, A-41 | Reliability of validations and control of the delivery chain (§6, `PRINCIPLES.md`) |
+The assessment of 11 December 2026 served as the starting point of this model. That report is not published. Its security-related findings are tracked confidentially, in accordance with the project's security policy (`SECURITY.md`); the others are listed in the public gap register. These findings are neither an independent re-assessment nor a statement that the findings are still present: each must be checked against the current version of the code before being addressed.
 
 The acceptance criteria, technical measures, security tests and correction priorities must be defined in the specifications and in the gap register. This version does not prescribe any particular implementation solution or correction schedule.

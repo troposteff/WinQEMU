@@ -251,6 +251,25 @@ Elles viennent de l'hyperviseur, pas de QEMU ni de WinQEMU :
 
 Les choix d'architecture et les pièges de plateforme rencontrés sont détaillés dans [`CLAUDE.md`](CLAUDE.md).
 
+## Vision, principes et modèle de menace
+
+WinQEMU suit une démarche pilotée par les spécifications (*Spec-Driven Development*) : une nouvelle fonctionnalité ou
+un changement de comportement est d'abord décrit et validé, puis réalisé, et le code comme ses tests sont vérifiés par
+rapport à cette description. Trois documents fondateurs encadrent chaque modification, qu'elle soit faite par une
+personne ou avec un agent d'IA :
+
+- [Vision](docs/VISION.fr.md) : pourquoi WinQEMU existe, à qui il s'adresse, ses valeurs, son périmètre et ce qu'il
+  laisse volontairement de côté.
+- [Principes fondamentaux](docs/PRINCIPLES.fr.md) : 104 principes sur l'intégrité des données, la sécurité,
+  l'expérience utilisateur, la compatibilité, les tests, l'architecture, le processus de développement, les
+  spécifications, l'usage des agents d'IA et la gouvernance, chacun avec un identifiant comme `P-DATA-001`.
+- [Modèle de menace](docs/THREAT-MODEL.fr.md) : les frontières de confiance, les actifs à protéger, les menaces prises
+  en compte et les limites de ce que WinQEMU peut garantir.
+
+Ils passent avant les spécifications, les décisions d'architecture et le code
+([`PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md), P-SPEC-002). Ils décrivent les garanties visées par le projet, et non
+l'affirmation que la version actuelle les remplit toutes. Ils existent aussi en anglais (`docs/*.md`).
+
 ## Comment WinQEMU est développé
 
 WinQEMU est écrit avec un agent de programmation, [Claude Code](https://claude.com/claude-code), qui écrit la quasi

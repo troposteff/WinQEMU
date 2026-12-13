@@ -72,7 +72,8 @@ Add-AppxPackage -Register WinQEMU\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x
   (French), with the same `{0}` placeholders. `python tools/add-text.py <file>.resx entries.json` writes both
   (`[{"key": "...", "en": "...", "fr": "..."}]`). If you don't speak French, write the English and say so in the pull
   request.
-- **Code, comments and the machine log in English.** Comments explain *why*, and name the symptom when a choice comes
+- **Code, comments and the machine log preferably in English** (P-SPEC-012; not a condition for accepting a
+  contribution). Comments explain *why*, and name the symptom when a choice comes
   from a bug ("the shell then shows it as paused"). That detail is what keeps a fix from being undone later.
 - **Check it in the app.** For anything the tests cannot reach, say in the pull request what you tried, on which guest.
 
@@ -91,8 +92,8 @@ goes through QMP, and WinQEMU never bundles or downloads QEMU.
 - One subject per pull request, based on `main`.
 - Say what the change is for and why, what it touches, its risks, the tests you ran and their results, and what is
   still uncertain; name the principles (`P-…`) it relates to ([P-DEV-005](docs/PRINCIPLES.md#p-dev-005--transparency-of-changes)).
-  A new feature or a change of behaviour is described first, as a specification in `docs/specs/`, and agreed with the
-  maintainer before it is implemented (P-SPEC-004).
+  A new feature or a change of functional behaviour is described first, as a specification in `docs/specs/` (it may be
+  short for a simple change), and agreed with the maintainer before it is implemented (P-SPEC-004).
 - CI builds the shell and runs the core tests on each pull request. `main` is protected: a pull request is merged only
   once CI passes on it, brought up to date with `main` (the **Update branch** button). The maintainer works the same way,
   through pull requests.

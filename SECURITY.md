@@ -54,8 +54,22 @@ the next version. Only the latest published version is supported: please check t
 2. A critical vulnerability is handled before functional work, and blocks the release of any version that would remain
    affected (P-SEC-010, P-TEST-011).
 3. The fix comes with a non-regression test whenever technically possible.
-4. The fix is published as a new version. The details of the fix stay private until then: no public issue, pull request
-   description or commit message describes the vulnerability before the fixed version is available.
+4. The fix is prepared confidentially (see below) and published as a new version.
+
+### Confidential handling of fixes
+
+Until the coordinated disclosure, nothing public may reveal the vulnerability. This covers what describes it (issues,
+pull request descriptions, commit messages, release notes, the gap register) and also what would let a reader infer
+it: **the code change itself, its tests and its comments**.
+
+- The fix and its tests are developed privately, in the temporary private fork that GitHub attaches to the security
+  advisory, or locally without being pushed. They are not pushed to a public branch or opened as a public pull request
+  before the disclosure.
+- Public commit messages, release notes and Store listings do not describe the vulnerability before the disclosure.
+- The fix, its tests and the advisory are published together, once the fixed version is available to users or on the
+  date agreed with the reporter.
+- If a change that must be public would reveal the vulnerability, it waits for the disclosure; the maintainer decides
+  any exception, weighing the risk for users.
 
 WinQEMU is maintained by volunteers: delays are best effort. You will be kept informed of the progress.
 

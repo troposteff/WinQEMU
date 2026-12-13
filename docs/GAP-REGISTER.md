@@ -5,27 +5,33 @@ This register lists the known gaps between the project's requirements ([vision](
 principles describe the expected guarantees, not the current state of the software: a gap is identified here, assessed,
 then addressed progressively (preamble of the principles, P-ARCH-003).
 
-**Confidentiality.** Vulnerabilities that are not fixed are tracked privately, as [`SECURITY.md`](../SECURITY.md)
-describes, and are not listed here. An entry never gives an exploitable detail of an unfixed weakness.
+**Confidentiality.** Security weaknesses that are not fixed and disclosed are tracked privately, as
+[`SECURITY.md`](../SECURITY.md) describes, and are **never** listed here. An entry never gives a detail that would
+help exploit a weakness.
 
 **Sources.** The entries below come from the assessment of 11 December 2026 (private report, commit `4f9b3a7`) for
 its non-confidential findings, and from the review of the founding documents. Where that assessment marked an effect as
-a hypothesis, the entry says so. The priorities of these entries follow its severity ratings (critical, high,
-medium, low) and remain to be confirmed by the maintainer.
+a hypothesis, the entry says so.
+
+**Entries taken from the audit are not re-verified** unless the entry says so, and their priorities, derived from its
+severity ratings, are provisional. The audit is a starting point, not an indisputable truth: **before working on a
+gap**, check that it is present in the current code, that it can be reproduced, its real impact and criticality, and
+the requirements concerned, then update the entry.
 
 ## How to use it
 
 - **Identifier**: `GAP-NNN`, stable, never reused, even once the gap is closed.
 - **Requirements**: the principles (`P-…`), threats (`TM-…`), specification requirements or ADRs concerned.
-- **Priority**: P1 critical (blocks a release, P-TEST-011), P2 high, P3 medium, P4 low. Set or confirmed by the
-  maintainer.
+- **Priority**: P1 critical (blocks a release, P-TEST-011), P2 high, P3 medium, P4 low. Provisional until confirmed
+  by the maintainer.
 - **Status**: Open, In progress, Fixed, Accepted (a documented, validated limitation), Rejected (not a gap, with the
   reason).
 - **Pull request**: the change that closes or addresses the gap.
 - **Validation**: how the fix is, or will be, shown to work: a test that fails without it, a CI check, a documented
   manual check.
-- A gap is closed by the pull request that fixes it, which updates its entry. A new gap is added with the next free
-  identifier.
+- A gap is closed by the pull request that fixes it, which updates its entry. A new non-confidential gap is added with
+  the next free identifier; a security weakness that is not fixed and disclosed is reported as `SECURITY.md` says, not
+  added here.
 
 ## Summary
 

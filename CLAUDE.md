@@ -28,7 +28,8 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
   nouvelle place existe et le reprenne. **Ce fichier garde son nom et sa place** : les tests trouvent la racine du dépôt
   en le cherchant (`TextTests`, `TestHygieneTests`).
 - Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006) et
-  rejoint le registre des écarts ; il ne se corrige pas hors du périmètre de la demande.
+  rejoint le registre des écarts, sauf faiblesse de sécurité non corrigée et non divulguée, traitée confidentiellement
+  (`SECURITY.md`) ; il ne se corrige pas hors du périmètre de la demande.
 
 ## Structure
 

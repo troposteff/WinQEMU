@@ -4,6 +4,10 @@ Specifications define WinQEMU's expected behaviours (P-SPEC-001). They rank belo
 [principles](../PRINCIPLES.md) and the [threat model](../THREAT-MODEL.md), and above the architecture decisions
 ([`docs/adr/`](../adr/)) and the code (P-SPEC-002).
 
+French is the preferred language for drafting and validating specifications and ADRs with the maintainer; an English
+translation follows when it is useful to the community. A contributor who does not write French may write in English
+(P-SPEC-012). Templates and indexes stay in English.
+
 ## Organization
 
 One folder per functional domain, created when its first specification is written:
@@ -28,11 +32,16 @@ The list can grow by a decision of the maintainer.
 
 - Start from [`TEMPLATE.md`](TEMPLATE.md). Its level of detail is proportionate to the change (P-SPEC-003): a simple
   change gets a short specification.
-- **A new feature or a deliberate change of behaviour needs a specification validated beforehand** (P-SPEC-004).
-  A fix that complies with existing requirements, or an internal refactoring, does not.
+- **A new feature or a deliberate change of functional behaviour needs a specification validated beforehand**
+  (P-SPEC-004); it may be brief when the change is simple. Fixes that comply with existing requirements and internal
+  refactorings do not systematically need one.
 - A specification is validated by the maintainer, through the pull request that adds or changes it (P-SPEC-011).
 - The current behaviour of the code is not automatically a requirement (P-SPEC-005). Writing down an existing feature
-  means deciding what it should do; any divergence from the code goes into the [gap register](../GAP-REGISTER.md).
+  means deciding what it should do; a divergence from the code goes into the [gap register](../GAP-REGISTER.md),
+  unless it is a security weakness not yet fixed and disclosed, which is handled confidentially
+  ([`SECURITY.md`](../../SECURITY.md)).
 - Existing features are specified progressively, security and data integrity first. There is no plan to specify them
   all at once.
-- Each requirement has its own identifier, so that pull requests, ADRs and tests can cite it (P-SPEC-007).
+- Identifiers (maintainer's decision, stable and never reused): specification `SPEC-<DOMAIN>-<NNN>`, requirement
+  `<SPEC-ID>-R<NN>`, so that pull requests, ADRs and tests can cite them (P-SPEC-007). Each requirement is tied to its
+  acceptance criteria, and each criterion to the test or check that verifies it.

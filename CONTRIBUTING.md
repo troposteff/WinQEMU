@@ -91,7 +91,8 @@ goes through QMP, and WinQEMU never bundles or downloads QEMU.
 
 - One subject per pull request, based on `main`.
 - Say what the change is for and why, what it touches, its risks, the tests you ran and their results, and what is
-  still uncertain; name the principles (`P-…`) it relates to ([P-DEV-005](docs/PRINCIPLES.md#p-dev-005--transparency-of-changes)).
+  still uncertain; name the specifications and architecture decisions concerned
+  ([P-DEV-005](docs/PRINCIPLES.md#p-dev-005--transparency-of-changes)) and, where relevant, the principles (`P-…`).
   A new feature or a change of functional behaviour is described first, as a specification in `docs/specs/` (it may be
   short for a simple change), and agreed with the maintainer before it is implemented (P-SPEC-004).
 - CI builds the shell and runs the core tests on each pull request. `main` is protected: a pull request is merged only

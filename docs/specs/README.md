@@ -37,7 +37,8 @@ The list can grow by a decision of the maintainer.
   refactorings do not systematically need one.
 - A specification is validated by the maintainer, through the pull request that adds or changes it (P-SPEC-011).
 - The current behaviour of the code is not automatically a requirement (P-SPEC-005). Writing down an existing feature
-  means deciding what it should do; a divergence from the code goes into the [gap register](../GAP-REGISTER.md),
+  means deciding what it should do; a divergence from the code is identified and analysed, and by project convention
+  recorded in the [gap register](../GAP-REGISTER.md),
   unless it is a security weakness not yet fixed and disclosed, which is handled confidentially
   ([`SECURITY.md`](../../SECURITY.md)).
 - Existing features are specified progressively, security and data integrity first. There is no plan to specify them

@@ -23,7 +23,7 @@ the requirements concerned, then update the entry.
 - **Identifier**: `GAP-NNN`, stable, never reused, even once the gap is closed.
 - **Requirements**: the principles (`P-…`), threats (`TM-…`), specification requirements or ADRs concerned.
 - **Priority**: P1 critical (blocks a release, P-TEST-011), P2 high, P3 medium, P4 low. Provisional until confirmed
-  by the maintainer.
+  by the maintainer; a provisional priority does not block a release by itself.
 - **Status**: Open, In progress, Fixed, Accepted (a documented, validated limitation), Rejected (not a gap, with the
   reason).
 - **Pull request**: the change that closes or addresses the gap.
@@ -279,7 +279,7 @@ the requirements concerned, then update the entry.
 - **Gap**: the READMEs said that the tests needing QEMU are skipped without it, and that there were over 750 tests.
 - **Impact**: contributors misinformed about what the tests prove.
 - **Priority**: P4. **Status**: Fixed.
-- **Pull request**: the pull request that introduced this register.
+- **Pull request**: [#27](https://github.com/troposteff/WinQEMU/pull/27).
 - **Validation**: figures taken from the CI run of [#25](https://github.com/troposteff/WinQEMU/pull/25) (917 tests run, 917 passed, none skipped).
 
 ### GAP-024

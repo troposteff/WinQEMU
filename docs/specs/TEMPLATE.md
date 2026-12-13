@@ -42,10 +42,10 @@ What this specification is for, and for whom, in a few sentences. The user need 
 Each requirement is one verifiable statement, with its own identifier. Use **must** for an obligation, **must not**
 for a prohibition, **should** for a recommendation and **may** for an option.
 
-| ID | Requirement | Principles, threats |
-|---|---|---|
-| SPEC-<DOMAIN>-<NNN>-R01 | WinQEMU must … | P-…, TM-… |
-| SPEC-<DOMAIN>-<NNN>-R02 | … | P-… |
+| ID | Requirement | Principles, threats | Implemented in |
+|---|---|---|---|
+| SPEC-<DOMAIN>-<NNN>-R01 | WinQEMU must … | P-…, TM-… | (component or class, once implemented) |
+| SPEC-<DOMAIN>-<NNN>-R02 | … | P-… | |
 
 ## 4. Related principles
 
@@ -66,7 +66,8 @@ Never describe a vulnerability that is not fixed and disclosed: see [`SECURITY.m
 ## 6. Acceptance criteria and verification
 
 Each requirement has at least one criterion, and each criterion says how it is verified, so that a requirement can be
-followed to its tests (P-SPEC-007). Criterion numbers (`AC1`, `AC2`…) are local to this specification.
+followed to its tests (P-SPEC-007). Criterion numbers (`AC1`, `AC2`…) are local to this specification; in the tables,
+`R01` is short for the full identifier `SPEC-<DOMAIN>-<NNN>-R01`, which is used everywhere outside this document.
 
 | Criterion | Requirements | Verified by |
 |---|---|---|

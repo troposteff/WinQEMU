@@ -19,6 +19,11 @@ Links start with "/" (the repository root), so they work from any folder.
 | **Requirements** | P-…, TM-…, SPEC-…-R… |
 | **Related** | ADR-…, GAP-… |
 
+## Summary
+
+The decision and its main consequences in a few sentences, in terms a maintainer without deep development expertise
+can follow (P-ARCH-009).
+
 ## Context
 
 The problem to solve, the forces at play (technical constraints, platform limits, user needs, security) and the facts

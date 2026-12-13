@@ -27,8 +27,8 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
   `docs/development.md`, des ADR et des spécifications, rédigés avec le mainteneur. Rien n'est retiré d'ici avant que sa
   nouvelle place existe et le reprenne. **Ce fichier garde son nom et sa place** : les tests trouvent la racine du dépôt
   en le cherchant (`TextTests`, `TestHygieneTests`).
-- Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006) et
-  rejoint le registre des écarts, sauf faiblesse de sécurité non corrigée et non divulguée, traitée confidentiellement
+- Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006) et,
+  par convention du projet, rejoint le registre des écarts, sauf faiblesse de sécurité non corrigée et non divulguée, traitée confidentiellement
   (`SECURITY.md`) ; il ne se corrige pas hors du périmètre de la demande.
 
 ## Structure
@@ -403,7 +403,8 @@ Ouvert au démarrage tant que QEMU ou l'accélération manque (sauf « Ne plus a
 
 ## Décisions d'architecture
 
-Prises avec l'utilisateur ; ne pas les remettre en cause sans raison nouvelle.
+Prises avec l'utilisateur ; ne pas les remettre en cause sans raison nouvelle. Une décision passée ne se justifie pas
+d'elle-même (P-AI-009) : un conflit avec un document fondateur est une raison nouvelle, à soumettre au mainteneur.
 
 - **Console : fenêtre SDL de QEMU rattachée à l'app.** QEMU tourne avec `-display sdl,gl=off`,
   le shell retrouve son HWND et le `SetParent()` dans sa fenêtre. VNC et SPICE ont été écartés **pour
@@ -2053,7 +2054,7 @@ Chacun a coûté du temps ; les commentaires du code donnent le détail.
 
 ## Conventions
 
-- **Interface en anglais et en français** (voir Langues), **code, commentaires et journal de la VM en anglais.** Un
+- **Interface en anglais et en français** (voir Langues), **code, commentaires et journal de la VM en anglais** (privilégié par P-SPEC-012, sans être une condition d'acceptation d'une contribution). Un
   texte visible ne s'écrit jamais en dur : une entrée dans `Text\*.resx` et son `.fr.resx`.
 - Les commentaires expliquent **pourquoi**, et citent le symptôme observé quand un choix vient d'un bug
   (« the shell then shows it as paused »). Garder ce niveau de détail : c'est ce qui évite de

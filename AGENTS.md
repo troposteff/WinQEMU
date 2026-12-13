@@ -50,7 +50,8 @@ implementation, and the documents above override them.
   requirements and internal refactorings do not systematically need one. See [`docs/specs/README.md`](docs/specs/README.md).
 - **The current code is not automatically a requirement** (P-SPEC-005, P-ARCH-005). A divergence between a validated
   specification and the code is identified and analysed; a specification is never changed just to justify an incorrect
-  implementation. A non-confidential divergence goes into the [gap register](docs/GAP-REGISTER.md); a security
+  implementation. Project convention: a non-confidential divergence is recorded in the
+  [gap register](docs/GAP-REGISTER.md); a security
   weakness that is not fixed and disclosed is handled confidentially, as [`SECURITY.md`](SECURITY.md) describes, and
   **never** goes into the public register.
 - **Technical autonomy** (P-ARCH-004): agents may take the initiative of technical refactorings that improve quality,
@@ -109,15 +110,16 @@ decides (P-AI-011). A past decision is not, in itself, sufficient justification 
 
 - A pull request states (P-DEV-005): the objective, the reasons, the components and features concerned, the functional
   impacts, the risks, the tests run and their results, the remaining limitations or uncertainties, and the
-  requirements concerned (`P-…`, `TM-…`, `SPEC-…`, `ADR-…`, `GAP-…`), in terms a maintainer without deep development
-  expertise can follow.
+  specifications and architectural decisions concerned, in terms a maintainer without deep development expertise can
+  follow. Project convention: cite the identifiers concerned where relevant (`P-…`, `TM-…`, `SPEC-…`, `ADR-…`,
+  `GAP-…`).
 - **Review** (P-DEV-006): every change is reviewed in a way suited to its complexity and criticality. For sensitive
   changes (security, data integrity, persistence of virtual machines…), a review independent of the author, by a person
   or another agent, should be favoured; it does not replace the final human validation.
 - The mandatory continuous integration checks must pass before merging (P-DEV-004); branch protection and CI are never
   disabled or bypassed to get a change in (P-DEV-010). Project convention: the branch must be up to date with `main`.
-- **Merging is validated by the maintainer** (P-DEV-003, P-AI-011). An agent never decides on its own to merge a pull
-  request; it may carry out a merge the maintainer explicitly asked for.
+- **Merging is validated by the maintainer** (P-DEV-003, P-AI-011). An agent never decides on its own to merge its own pull
+  request (P-DEV-003); project convention: nor any other. It may carry out a merge the maintainer explicitly asked for.
 
 ## 7. Security and confidentiality
 
@@ -172,5 +174,6 @@ Decisions the maintainer has not taken yet. Do not settle them; raise them when 
 - Some behaviours recorded in the technical notes are to be weighed against the threat model; the maintainer has the
   list.
 - Release order: the Store submission comes before the release check of the version tag (GAP-013).
-- How a confidential security fix goes through the release process, whose documented steps push the version's commit
-  before the Store submission (see `SECURITY.md`).
+- How a confidential security fix goes through the release process and the branch protection of `main` (pull request
+  and CI required on an up-to-date branch), whose documented steps push the version's commit before the Store
+  submission (see `SECURITY.md`).

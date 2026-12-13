@@ -507,15 +507,16 @@ Les spécifications définissent les comportements attendus de l'application et 
 
 ### P-SPEC-002 — Hiérarchie documentaire
 
-Les documents du projet respectent la hiérarchie suivante :
+Les documents du projet respectent la hiérarchie suivante, par ordre de priorité décroissante :
 
 1. Vision du projet.
 2. Principes fondamentaux.
-3. Spécifications fonctionnelles et techniques.
-4. Décisions architecturales.
-5. Implémentation et tests.
+3. Modèle de menace.
+4. Spécifications fonctionnelles et techniques.
+5. Décisions architecturales (ADR).
+6. Implémentation et tests.
 
-Un document ou une implémentation ne doit pas contredire une exigence de niveau supérieur sans révision explicite et validée de celle-ci.
+Un élément de niveau inférieur ne doit pas contredire un élément de niveau supérieur sans révision explicite et validée de ce dernier.
 
 ### P-SPEC-003 — Formalisme proportionnel
 
@@ -574,6 +575,18 @@ Elle doit permettre de comprendre le fonctionnement du projet sans dépendre de 
 Les spécifications, les principes et les décisions architecturales doivent être conservés et versionnés dans le dépôt du projet.
 
 Leurs évolutions doivent être soumises aux mêmes mécanismes de validation humaine que les modifications du code.
+
+### P-SPEC-012 — Politique linguistique
+
+Le français constitue la langue de référence des documents fondateurs (vision, principes fondamentaux et modèle de menace).
+
+Les traductions anglaises de ces documents doivent être fidèles. En cas de divergence, la version française fait foi.
+
+Les modifications des documents fondateurs doivent être répercutées simultanément dans les deux langues.
+
+L'anglais est privilégié pour le code source, les identifiants techniques, les commits et les descriptions des Pull Requests.
+
+La langue ne doit pas constituer un obstacle aux contributions communautaires.
 
 ## 9. Utilisation des agents IA
 

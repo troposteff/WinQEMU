@@ -507,15 +507,16 @@ Specifications define the expected behaviours of the application and are a refer
 
 ### P-SPEC-002 — Documentary hierarchy
 
-The project's documents follow this hierarchy:
+The project's documents follow this hierarchy, in decreasing order of priority:
 
 1. Project vision.
 2. Fundamental principles.
-3. Functional and technical specifications.
-4. Architectural decisions.
-5. Implementation and tests.
+3. Threat model.
+4. Functional and technical specifications.
+5. Architectural decisions (ADRs).
+6. Implementation and tests.
 
-A document or an implementation must not contradict a higher-level requirement without an explicit and validated revision of it.
+A lower-level element must not contradict a higher-level element without an explicit and validated revision of the latter.
 
 ### P-SPEC-003 — Proportionate formalism
 
@@ -574,6 +575,18 @@ It must make it possible to understand how the project works without depending o
 Specifications, principles and architectural decisions must be kept and versioned in the project's repository.
 
 Their evolutions must be subject to the same human validation mechanisms as changes to the code.
+
+### P-SPEC-012 — Language policy
+
+French is the reference language of the founding documents (vision, fundamental principles and threat model).
+
+The English translations of these documents must be faithful. In the event of a divergence, the French version prevails.
+
+Changes to the founding documents must be carried over to both languages at the same time.
+
+English is favoured for source code, technical identifiers, commits and Pull Request descriptions.
+
+Language must not be an obstacle to community contributions.
 
 ## 9. Use of AI agents
 

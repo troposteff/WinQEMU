@@ -247,7 +247,7 @@ Elles viennent de l'hyperviseur, pas de QEMU ni de WinQEMU :
 | `WinQEMU.Core` | Modèles, ligne de commande QEMU, cycle de vie des VM, QMP, `qemu-img`, détection de QEMU, import et export, réseaux, partage. |
 | `WinQEMU` | L'application WinUI 3 : fenêtre principale, dialogues, console intégrée. |
 | `WinQEMU.Cli` | La commande `winqemu`. |
-| `WinQEMU.Core.Tests` | Tests xUnit du cœur ; ceux qui appellent le vrai `qemu-img` sont ignorés sans QEMU installé. |
+| `WinQEMU.Core.Tests` | Tests xUnit du cœur ; ceux qui font tourner le vrai QEMU, Perl, Python ou `sh` échouent s'il manque, sauf demande de les ignorer ([CONTRIBUTING.md](CONTRIBUTING.md)). |
 
 Les choix d'architecture et les pièges de plateforme rencontrés sont détaillés dans [`CLAUDE.md`](CLAUDE.md).
 
@@ -260,15 +260,20 @@ personne ou avec un agent d'IA :
 
 - [Vision](docs/VISION.fr.md) : pourquoi WinQEMU existe, à qui il s'adresse, ses valeurs, son périmètre et ce qu'il
   laisse volontairement de côté.
-- [Principes fondamentaux](docs/PRINCIPLES.fr.md) : 104 principes sur l'intégrité des données, la sécurité,
+- [Principes fondamentaux](docs/PRINCIPLES.fr.md) : 105 principes sur l'intégrité des données, la sécurité,
   l'expérience utilisateur, la compatibilité, les tests, l'architecture, le processus de développement, les
   spécifications, l'usage des agents d'IA et la gouvernance, chacun avec un identifiant comme `P-DATA-001`.
 - [Modèle de menace](docs/THREAT-MODEL.fr.md) : les frontières de confiance, les actifs à protéger, les menaces prises
   en compte et les limites de ce que WinQEMU peut garantir.
 
-Ils passent avant les spécifications, les décisions d'architecture et le code
-([`PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md), P-SPEC-002). Ils décrivent les garanties visées par le projet, et non
-l'affirmation que la version actuelle les remplit toutes. Ils existent aussi en anglais (`docs/*.md`).
+Ils passent, dans cet ordre, avant les spécifications ([`docs/specs/`](docs/specs/)), les décisions d'architecture
+([`docs/adr/`](docs/adr/)) et le code (P-SPEC-002). Ils décrivent les garanties visées par le projet, et non
+l'affirmation que la version actuelle les remplit toutes : les écarts connus figurent dans le
+[registre des écarts](docs/GAP-REGISTER.md) (en anglais). Ils existent aussi en anglais (`docs/*.md`) ; en cas de
+divergence, la version française fait foi (P-SPEC-012).
+
+Pour signaler une vulnérabilité, n'ouvrez pas de ticket public : voir [`SECURITY.md`](SECURITY.md). Les agents d'IA
+qui travaillent sur le code partent de [`AGENTS.md`](AGENTS.md).
 
 ## Comment WinQEMU est développé
 
@@ -289,8 +294,9 @@ raisons et réalise ; les choix sont consignés dans [`CLAUDE.md`](CLAUDE.md), c
 **Comment le code est vérifié.** Je ne relis pas le code ligne à ligne. Il est jugé sur son comportement, vérifié de
 plusieurs façons :
 
-- **Tests automatiques** : plus de 750 tests xUnit du cœur (`WinQEMU.Core.Tests`), dont certains contre le vrai
-  `qemu-img` (chaînes d'instantanés, clones liés, chiffrement, sûreté de l'import). Toute correction de la ligne de
+- **Tests automatiques** : plus de 900 cas de test xUnit du cœur (`WinQEMU.Core.Tests`), dont certains contre le vrai
+  `qemu-img` et `qemu-io` (chaînes d'instantanés, clones liés, chiffrement, sûreté de l'import). La CI installe QEMU et
+  les exécute tous : un passage où un test est ignoré, ou qui en compte moins, échoue. Toute correction de la ligne de
   commande de QEMU s'accompagne d'un test.
 - **Essais dans la vraie application, sur de vrais invités** : chaque fonctionnalité est essayée dans WinQEMU même, sur
   des invités Ubuntu, Debian, Fedora, openSUSE et Windows 11, avant d'être considérée comme faite. Les copies sont

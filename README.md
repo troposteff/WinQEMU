@@ -249,6 +249,25 @@ They come from the hypervisor, not from QEMU or WinQEMU:
 Architecture decisions and the platform pitfalls met along the way are described, in French, in
 [`CLAUDE.md`](CLAUDE.md).
 
+## Vision, principles and threat model
+
+WinQEMU follows a Spec-Driven Development approach: a new feature or a change of behaviour is first described and
+validated, then implemented, and the code and its tests are checked against that description. Three founding documents
+frame every change, whether made by a person or with an AI agent:
+
+- [Vision](docs/VISION.md): why WinQEMU exists, who it is for, its values, its scope and what it deliberately leaves
+  out.
+- [Fundamental principles](docs/PRINCIPLES.md): 104 principles on data integrity, security, user experience,
+  compatibility, tests, architecture, the development process, specifications, the use of AI agents and governance,
+  each with an identifier such as `P-DATA-001`.
+- [Threat model](docs/THREAT-MODEL.md): the trust boundaries, the assets to protect, the threats taken into account and
+  the limits of what WinQEMU can guarantee.
+
+They come first in the project's documents, before the specifications, the architecture decisions and the code
+([`PRINCIPLES.md`](docs/PRINCIPLES.md), P-SPEC-002). They describe the guarantees the project aims for, not a claim
+that the current version already meets them all. They also exist in French (`docs/*.fr.md`), the versions the
+maintainer validated.
+
 ## How WinQEMU is developed
 
 WinQEMU is written with an AI coding agent, [Claude Code](https://claude.com/claude-code), which writes nearly all of

@@ -272,6 +272,11 @@ l'affirmation que la version actuelle les remplit toutes : les écarts connus fi
 [registre des écarts](docs/GAP-REGISTER.md) (en anglais). Ils existent aussi en anglais (`docs/*.md`) ; en cas de
 divergence, la version française fait foi (P-SPEC-012).
 
+La façon dont les modifications sont validées (tests automatisés, intégration continue, essais dans l'application,
+revue indépendante, correctifs de sécurité, étapes avant une publication) est fixée par la
+[stratégie de validation](docs/TESTING.fr.md), qui applique ces documents sans les remplacer. Elle aussi décrit les
+garanties attendues, mises en place progressivement.
+
 Pour signaler une vulnérabilité, n'ouvrez pas de ticket public : voir [`SECURITY.md`](SECURITY.md). Les agents d'IA
 qui travaillent sur le code partent de [`AGENTS.md`](AGENTS.md).
 
@@ -292,7 +297,8 @@ pas fait (QEMU jamais embarqué ni téléchargé, aucun pilote dans la version d
 raisons et réalise ; les choix sont consignés dans [`CLAUDE.md`](CLAUDE.md), chacun avec sa raison.
 
 **Comment le code est vérifié.** Je ne relis pas le code ligne à ligne. Il est jugé sur son comportement, vérifié de
-plusieurs façons :
+plusieurs façons (la [stratégie de validation](docs/TESTING.fr.md) fixe ce qui est attendu, et le
+[registre des écarts](docs/GAP-REGISTER.md) ce qui n'est pas encore en place) :
 
 - **Tests automatiques** : plus de 900 cas de test xUnit du cœur (`WinQEMU.Core.Tests`), dont certains contre le vrai
   `qemu-img` et `qemu-io` (chaînes d'instantanés, clones liés, chiffrement, sûreté de l'import). La CI installe QEMU et

@@ -269,6 +269,10 @@ project aims for, not a claim that the current version already meets them all: t
 [gap register](docs/GAP-REGISTER.md). They were written in French (`docs/*.fr.md`), which prevails in case of
 divergence (P-SPEC-012).
 
+How changes are validated (automated tests, continuous integration, checks in the application, independent review,
+security fixes, steps before a release) is set out in the [validation strategy](docs/TESTING.md), which applies these
+documents without replacing them. It too describes the expected guarantees, put in place progressively.
+
 To report a vulnerability, do not open a public issue: see [`SECURITY.md`](SECURITY.md). AI agents working on the
 code start from [`AGENTS.md`](AGENTS.md).
 
@@ -289,7 +293,8 @@ choices (the integrated console, the clipboard channel, the Store as the distrib
 implements; the choices are recorded in [`CLAUDE.md`](CLAUDE.md) with the reason for each.
 
 **How the code is checked.** I do not review the code line by line. It is judged by its behaviour, which is checked
-in several ways:
+in several ways (the [validation strategy](docs/TESTING.md) sets out what is expected, and the
+[gap register](docs/GAP-REGISTER.md) what is not in place yet):
 
 - **Automated tests**: over 900 xUnit test cases of the core (`WinQEMU.Core.Tests`), some of them against the real
   `qemu-img` and `qemu-io` (snapshot chains, linked clones, encryption, import safety). CI installs QEMU and runs them

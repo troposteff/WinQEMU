@@ -3,6 +3,12 @@
 How WinQEMU is packaged, signed, released and updated, and what moving to a trusted signature, the Microsoft Store or
 WinGet would take. For users, the README covers installing, updating and uninstalling.
 
+The [validation strategy](TESTING.md) (§8) sets the milestones and the order of a release, standard and confidential,
+and this document must stay consistent with it. Where the procedures below do not meet it yet, the gap is tracked in the
+[gap register](GAP-REGISTER.md): pre-release checks before the Store submission (GAP-013), Store submission with
+deferred manual publication (GAP-035), match between a certified package and the published sources (GAP-036), and
+response to a regression after a release (GAP-037).
+
 ## Channels
 
 - **Microsoft Store** (product `9NTWD738Z396`): where WinQEMU is built for, signed and updated. See
@@ -16,6 +22,9 @@ WinGet would take. For users, the README covers installing, updating and uninsta
   Store) say how it worked.
 
 ## Releasing a version
+
+The steps below are the standard path as practised today ([validation strategy](TESTING.md) §8.2). A fix for a
+vulnerability that is not disclosed yet follows the confidential path of §8.3 and [`SECURITY.md`](../SECURITY.md).
 
 All from the author's PC, in this order:
 

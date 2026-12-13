@@ -10,7 +10,9 @@ then addressed progressively (preamble of the principles, P-ARCH-003).
 help exploit a weakness.
 
 **Sources.** The entries below come from the assessment of 11 December 2026 (private report, commit `4f9b3a7`) for
-its non-confidential findings, and from the review of the founding documents. Where that assessment marked an effect as
+its non-confidential findings, from the review of the founding documents, and, from GAP-028 on, from the comparison of
+the [validation strategy](TESTING.md) with the mechanisms in place (14 December 2026, checked against the repository
+at that date). Where that assessment marked an effect as
 a hypothesis, the entry says so.
 
 **Entries taken from the audit are not re-verified** unless the entry says so, and their priorities, derived from its
@@ -64,6 +66,18 @@ the requirements concerned, then update the entry.
 | [GAP-025](#gap-025) | The `.wqvm` format is not publicly documented | To decide | Open |
 | [GAP-026](#gap-026) | The application shell has no automated tests | To decide | Open |
 | [GAP-027](#gap-027) | Structural technical debt | P4 | Open |
+| [GAP-028](#gap-028) | Code coverage is not measured | P3 | Open |
+| [GAP-029](#gap-029) | Documentation-only changes to `main` do not run CI | P4 | Open |
+| [GAP-030](#gap-030) | The validation mechanisms are only partly tested themselves | P3 | Open |
+| [GAP-031](#gap-031) | No single script reproduces the CI campaign locally | P4 | Open |
+| [GAP-032](#gap-032) | Validation results are only partly traceable | P3 | Open |
+| [GAP-033](#gap-033) | No manual test scenarios | P3 | Open |
+| [GAP-034](#gap-034) | No compatibility matrix or environment classification | P4 | Open |
+| [GAP-035](#gap-035) | The release tooling cannot submit to the Store with deferred manual publication | P3 | Open |
+| [GAP-036](#gap-036) | The match between a certified package and the published sources is not demonstrated | P3 | Open |
+| [GAP-037](#gap-037) | No procedure for a regression found after a release | P4 | Open |
+| [GAP-038](#gap-038) | Reviews and their findings are not recorded systematically | P4 | Open |
+| [GAP-039](#gap-039) | No procedure for intermittent test failures | P4 | Open |
 
 ## Entries
 
@@ -185,10 +199,11 @@ the requirements concerned, then update the entry.
 
 ### GAP-013
 
-- **Requirements**: P-TEST-007, P-TEST-011.
+- **Requirements**: P-TEST-007, P-TEST-011, [TESTING](TESTING.md) §8.1 (J4), §8.2.
 - **Gap**: the release check workflow builds the GitHub-identity variant of the package (with the TAP driver), not the
-  Store package, which is the only one distributed. It also runs after the Store submission (see the open decisions in
-  [`AGENTS.md`](../AGENTS.md)).
+  Store package, which is the only one distributed. It runs on the version tag, after the Store submission, where the
+  validation strategy wants the pre-release checks run on the reference commit before it (§8.2, step 4); it can be
+  started by hand before, but nothing requires it.
 - **Impact**: the package that users install is not the one the release check builds.
 - **Priority**: P3. **Status**: Open.
 - **Validation**: the release check builds the Store variant.
@@ -306,7 +321,8 @@ the requirements concerned, then update the entry.
 - **Gap**: the WinUI shell (`WinQEMU`) has no automated tests; only the core does.
 - **Impact**: interface regressions are caught only by manual checks.
 - **Priority**: to decide. **Status**: Open.
-- **Validation**: to be defined with the future testing document.
+- **Validation**: as the [validation strategy](TESTING.md) sets out: manual scenarios for the shell (§4, GAP-033)
+  until automated tests exist (§2).
 
 ### GAP-027
 
@@ -318,3 +334,129 @@ the requirements concerned, then update the entry.
 - **Impact**: maintenance and review are harder, and some pitfalls stay reachable.
 - **Priority**: P4. **Status**: Open.
 - **Validation**: addressed progressively by targeted refactorings (P-ARCH-007), each with its tests run before and after.
+
+### GAP-028
+
+- **Requirements**: P-TEST-009, [TESTING](TESTING.md) §2.3, §2.4, §6.1.
+- **Gap**: no line or branch coverage is measured: the test project has no coverage collector and CI produces no
+  coverage report. The strategy makes the measurement a mandatory CI check (without a threshold).
+- **Impact**: a drop in coverage, or a critical component left without tests, goes unnoticed.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: CI measures line and branch coverage of the core on every pull request, keeps the report with the
+  results, and the figures can be compared from one run to the next.
+
+### GAP-029
+
+- **Requirements**: P-DEV-004, [TESTING](TESTING.md) §1.4, §6.2.
+- **Gap**: on a push to `main`, the CI workflow skips changes limited to documentation, release tooling and issue forms
+  (`paths-ignore`), where the strategy runs the mandatory checks on every change to `main`, documentation included.
+  Pull requests do always run it.
+- **Impact**: the state of `main` after merging such a change is not checked as such (the pull request was).
+- **Priority**: P4. **Status**: Open.
+- **Validation**: every push to `main` runs the mandatory checks; or the strategy is clarified by the maintainer if the
+  pull request run is judged sufficient.
+
+### GAP-030
+
+- **Requirements**: P-TEST-012, [TESTING](TESTING.md) §6.3.
+- **Gap**: in place: `TestHygieneTests` rejects tests that could pass without running (and checks that its own rules
+  catch what they target), and `tools/Assert-TestRun.ps1`
+  fails a run with a skipped or missing test, fewer tests than expected, or a missing prerequisite; this was shown by
+  hand (QEMU masked, Windows Sandbox). Missing: an automated, repeatable check that these mechanisms still fail when
+  they should (a deliberately failing assertion, a skipped test, missing or truncated results, a failed build).
+- **Impact**: a later change to the workflow or the scripts could silently make a failed validation look green.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: a check, run regularly, that feeds each of these cases to the validation scripts and requires an
+  explicit failure.
+
+### GAP-031
+
+- **Requirements**: P-TEST-007, [TESTING](TESTING.md) §6.5, §7.5.
+- **Gap**: the steps of the CI campaign are project scripts (`tools/Test-Prerequisites.ps1`, `tools/Assert-TestRun.ps1`)
+  plus commands written in the workflow file; there is no single project script that runs the whole campaign the same
+  way on a developer's PC or with another CI provider.
+- **Impact**: a local or alternative run can differ from CI without anyone noticing.
+- **Priority**: P4. **Status**: Open.
+- **Validation**: one script runs prerequisites, tests, run check and shell build, used by the workflow itself and
+  usable locally with the same results.
+
+### GAP-032
+
+- **Requirements**: P-TEST-003, P-TEST-007, [TESTING](TESTING.md) §4.3, §4.4, §6.1, §6.6.
+- **Gap**: CI keeps its test results as a run artifact for 90 days (the repository's maximum), then they are lost; the
+  .NET SDK version is not pinned (see GAP-014). Checks made in the application are recorded in the technical notes with
+  their date and guest, but not consistently with the commit, the QEMU version or whether a person or an AI agent made
+  them.
+- **Impact**: an old result cannot always be tied back to what exactly was tested, or by whom.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: each CI result names its commit and the versions used, and is kept beyond 90 days for releases;
+  each manual check is recorded with commit, environment, executor and outcome.
+
+### GAP-033
+
+- **Requirements**: P-TEST-008, [TESTING](TESTING.md) §4.1, §4.2, §4.6.
+- **Gap**: there is no `docs/testing/` folder, no scenario template and no documented manual scenario. The manual checks
+  are described in the technical notes, feature by feature, in a form only their author can replay reliably.
+- **Impact**: manual validation depends on the knowledge of one person and one agent.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: a scenario template, then scenarios for the most exposed features (snapshots, clones, encryption,
+  guest integration, the shell's main flows), each with its identifier.
+
+### GAP-034
+
+- **Requirements**: P-TEST-007, [TESTING](TESTING.md) §3.1, §3.3, §3.4.
+- **Gap**: there is no `docs/COMPATIBILITY.md` and no classification of reference, complementary and experimental
+  environments. What was tried on which host, QEMU and guest is spread over the technical notes and the README.
+- **Impact**: users and contributors cannot tell what is validated, partly validated or untested.
+- **Priority**: P4. **Status**: Open.
+- **Validation**: a public matrix with versions and dates, and the reference environments named.
+
+### GAP-035
+
+- **Requirements**: [TESTING](TESTING.md) §8.3.
+- **Gap**: `tools/Publish-Store.ps1` does not set the publication mode of a submission, so it cannot submit with
+  deferred manual publication; the delay between a manual publication and the version's actual availability has not
+  been measured.
+- **Impact**: the confidential release path of the strategy cannot be followed as written yet.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: a submission made with deferred manual publication, certified, then published by hand, with the
+  delay until availability measured.
+
+### GAP-036
+
+- **Requirements**: P-TEST-011, [TESTING](TESTING.md) §8.4.
+- **Gap**: `tools/New-GitHubRelease.ps1` checks that the application sources of the current checkout are those of the
+  commit that set the version, and the Store build records the commit it was built from; nothing compares a certified
+  package's sources with the sources published in `main` when the commits differ after merging (squash).
+- **Impact**: for a fix prepared privately, the published sources could not be shown to match the certified package.
+- **Priority**: P3. **Status**: Open.
+- **Validation**: a check that compares the application sources of the commit a package was built from with those of
+  the published commit, and fails on any difference.
+
+### GAP-037
+
+- **Requirements**: [TESTING](TESTING.md) §8.4.
+- **Gap**: there is no documented procedure for a regression found after a release (fix release, or return to a safe
+  version as far as the Store and GitHub allow).
+- **Impact**: the response to a bad release would be improvised.
+- **Priority**: P4. **Status**: Open.
+- **Validation**: the procedure documented in [`distribution.md`](distribution.md), with what each channel allows.
+
+### GAP-038
+
+- **Requirements**: P-DEV-006, [TESTING](TESTING.md) §5.
+- **Gap**: reviews happen (whole-code reviews, independent reviews of some pull requests by a separate agent), but their
+  level, findings, classification and responses are not recorded in a consistent place.
+- **Impact**: what a review covered, and what it left open, cannot be found later.
+- **Priority**: P4. **Status**: Open.
+- **Validation**: each review records its level (R1 to R3), its findings by category and their outcome, in the pull
+  request or, for confidential findings, privately.
+
+### GAP-039
+
+- **Requirements**: P-TEST-001, [TESTING](TESTING.md) §6.4.
+- **Gap**: there is no documented handling of intermittent test failures (analysis, record, rule that a successful rerun
+  does not erase a failure).
+- **Impact**: a flaky test could be rerun until green, hiding a real problem.
+- **Priority**: P4. **Status**: Open.
+- **Validation**: the procedure documented with the CI, and intermittent failures recorded when they occur.

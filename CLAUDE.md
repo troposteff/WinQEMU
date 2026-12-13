@@ -15,6 +15,7 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
 | [`docs/PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md) ([EN](docs/PRINCIPLES.md)) | 105 principes identifiés (`P-DATA-…`, `P-SEC-…`, `P-UX-…`, `P-COMPAT-…`, `P-TEST-…`, `P-ARCH-…`, `P-DEV-…`, `P-SPEC-…`, `P-AI-…`, `P-GOV-…`). |
 | [`docs/THREAT-MODEL.fr.md`](docs/THREAT-MODEL.fr.md) ([EN](docs/THREAT-MODEL.md)) | Frontières de confiance, actifs, menaces `TM-01` à `TM-09`, limites de responsabilité. |
 | [`docs/specs/`](docs/specs/), [`docs/adr/`](docs/adr/) | Spécifications par domaine et décisions d'architecture, à partir de leurs modèles (`TEMPLATE.md`). |
+| [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) | Stratégie de validation : niveaux, tests, environnements, campagnes manuelles, revue indépendante, CI, correctifs de sécurité, étapes avant publication. Applique les documents fondateurs sans les remplacer. |
 | [`docs/GAP-REGISTER.md`](docs/GAP-REGISTER.md), [`SECURITY.md`](SECURITY.md) | Écarts connus non confidentiels ; signalement confidentiel des vulnérabilités. |
 
 - **Hiérarchie** (P-SPEC-002) : vision, principes, modèle de menace, spécifications, décisions d'architecture (ADR),
@@ -23,8 +24,9 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
   (niveau 6), et, faute d'ADR à ce jour, les décisions d'architecture prises avec l'utilisateur (section Décisions
   d'architecture et décisions dispersées dans les sections). En cas de conflit avec un niveau supérieur, c'est ce niveau
   qui s'applique, et le conflit se signale.
-- **Migration progressive** : cette connaissance doit gagner `docs/ARCHITECTURE.md`, `docs/TESTING.md`,
-  `docs/development.md`, des ADR et des spécifications, rédigés avec le mainteneur. Rien n'est retiré d'ici avant que sa
+- **Migration progressive** : cette connaissance doit gagner `docs/ARCHITECTURE.md`, `docs/development.md`, des ADR
+  et des spécifications, et pour la validation les emplacements que fixe `docs/TESTING.md` (scénarios manuels, matrice
+  de compatibilité), rédigés avec le mainteneur. Rien n'est retiré d'ici avant que sa
   nouvelle place existe et le reprenne. **Ce fichier garde son nom et sa place** : les tests trouvent la racine du dépôt
   en le cherchant (`TextTests`, `TestHygieneTests`).
 - Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006) et,
@@ -40,7 +42,7 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
 | `WinQEMU.Cli` | La commande `winqemu` (programme console du paquet) : transmet chaque commande à WinQEMU (voir Ligne de commande). |
 | `WinQEMU.Core.Tests` | Tests xUnit du cœur. Il n'y a pas de tests du shell. |
 | `tools/Generate-Logo.ps1` | Régénère les 64 PNG et l'ICO du logo depuis sa géométrie (voir plus bas). |
-| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), spécifications, ADR, registre des écarts, distribution, captures. |
+| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), stratégie de validation (`TESTING`), spécifications, ADR, registre des écarts, distribution, captures. |
 
 Une VM = un dossier sous la bibliothèque (`C:\qemu` par défaut) contenant son descripteur `<nom>.wqvm`
 (JSON), ses disques et sa NVRAM UEFI (`firmware-vars.fd`). Les réglages de l'application
@@ -78,6 +80,8 @@ dotnet test WinQEMU.Core.Tests
 dotnet build WinQEMU\WinQEMU.csproj -c Debug -p:Platform=x64 -p:RuntimeIdentifier=win-x64
 ```
 
+- **Stratégie de validation** : `docs/TESTING.fr.md`. Un essai dans l'application se rapporte avec le commit, la
+  machine et la version de QEMU, et dit s'il a été fait par l'agent ou par l'utilisateur (§4.3, §4.4).
 - Le shell est **MSIX uniquement** : `WinQEMU.exe` lancé directement plante. Le paquet est enregistré
   en place sur le dossier de compilation (`WinQEMU\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64`),
   donc **une recompilation est prise en compte sans réenregistrement**. Premier enregistrement :

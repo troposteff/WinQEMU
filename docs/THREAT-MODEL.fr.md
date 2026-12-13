@@ -252,6 +252,6 @@ Un administrateur malveillant de l'hôte, un noyau hôte compromis et les vulné
 
 ## Annexe B — Correspondance avec l'audit initial (informative)
 
-L'état des lieux du 11 décembre 2026 a servi de point de départ à ce modèle. Ce rapport n'est pas publié. Ses constats relatifs à la sécurité sont suivis de manière confidentielle, conformément à la politique de sécurité du projet (`SECURITY.md`) ; les autres figurent dans le registre public des écarts. Ces constats ne constituent ni une contre-expertise ni une affirmation que les anomalies sont encore présentes : chacun doit être vérifié sur la version actuelle du code avant d'être traité.
+L'état des lieux du 11 décembre 2026 a servi de point de départ à ce modèle. Ce rapport n'est pas publié. Ses constats de sécurité qui ne sont pas encore corrigés et divulgués sont suivis de manière confidentielle, conformément à la politique de sécurité du projet (`SECURITY.md`) ; les autres figurent dans le registre public des écarts. Ces constats ne constituent ni une contre-expertise ni une affirmation que les anomalies sont encore présentes : chacun doit être vérifié sur la version actuelle du code avant d'être traité.
 
 Les critères d'acceptation, mesures techniques, essais de sécurité et priorités de correction doivent être définis dans les spécifications et le registre des écarts. La présente version ne fixe pas de solution d'implémentation particulière ni de calendrier de correction.

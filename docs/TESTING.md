@@ -221,7 +221,7 @@ Fixes that could reveal an unfixed vulnerability are prepared in a private envir
 
 ### 7.2. Enhanced validation
 
-Validation includes confirmation of the vulnerability where possible, root cause analysis, regression tests where technically possible, verification of relevant trust boundaries, analysis of residual risks, a strong preference for independent review, and final human approval. Fix bypass scenarios are considered according to risk.
+Validation includes confirmation of the vulnerability where possible, root cause analysis, regression tests where technically possible, verification of relevant trust boundaries, analysis of residual risks, a strong preference for independent review, and final human approval. Bypass scenarios are studied according to risk.
 
 ### 7.3. Vulnerability classification
 
@@ -262,7 +262,7 @@ Publication of fixes and advisories follows `SECURITY.md`. No publication may ta
 ### 8.2. Standard workflow
 
 1. Prepare the version, its scope and release notes.
-2. Complete validation: CI, applicable functional tests and reviews.
+2. Perform full validation: CI, applicable functional tests and reviews.
 3. Merge into `main` after human approval and successful mandatory checks.
 4. Run pre-release checks on the reference commit, build and verify the package.
 5. Submit the package to the Microsoft Store for certification.
@@ -291,6 +291,6 @@ Early certification does not entirely eliminate the exposure window between open
 - Any change affecting the package after validation requires appropriate revalidation and, if necessary, recertification.
 - A release is not complete until the version is actually available.
 - Every release remains subject to explicit human approval.
-- In the event of a post-release regression, the project provides for a fix or a return to a safe version, depending on the distribution channel's capabilities.
+- In the event of a post-release regression, the project provides a procedure for a fix or a return to a safe version, depending on the distribution channel's capabilities.
 
 Technical procedures are described in the [distribution documentation](distribution.md), which must remain consistent with this strategy.

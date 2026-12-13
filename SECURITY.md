@@ -11,13 +11,9 @@ privately, and how it is then handled. It applies the vulnerability section of t
 
 **Do not report a vulnerability in a public issue, pull request, discussion or commit.**
 
-The private channel is GitHub's private vulnerability reporting: the repository's **Security** tab, then **Report a
-vulnerability** ([direct link](https://github.com/troposteff/WinQEMU/security/advisories/new)). Only the maintainers
-see such a report. You can write in English or in French.
-
-> **This channel is not enabled yet** (checked on 13 December 2026); the maintainer has still to switch it on. Until
-> then, open an issue titled "Security contact request" **without any detail of the problem**, and the maintainer will
-> give you a private way to send it. This notice is removed once the channel is open.
+Report it privately through GitHub: open the repository's **Security** tab, then **Report a vulnerability**
+([direct link](https://github.com/troposteff/WinQEMU/security/advisories/new)). Only the maintainers see the report.
+You can write in English or in French.
 
 Please include, as far as you can:
 

@@ -138,7 +138,6 @@ Decisions the maintainer has not taken yet. Do not settle them; raise them when 
   channels present on every machine.
 - Release order: the Store submission comes before the release check of the version tag (see GAP-013).
 - QEMU installed separately ("detect and guide, never bundle or download") against P-UX-001.
-- Enabling GitHub private vulnerability reporting, the channel [`SECURITY.md`](SECURITY.md) relies on.
 - Versioning of the founding documents after a change (they stay at 1.0 for now).
 - Language of specifications, ADRs and the gap register (English for now, as the community-facing documents), and the
   identifier conventions proposed in the templates.

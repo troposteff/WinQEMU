@@ -252,6 +252,6 @@ A malicious host administrator, a compromised host kernel and unknown platform v
 
 ## Appendix B — Mapping to the initial audit (informative)
 
-The assessment of 11 December 2026 served as the starting point of this model. That report is not published. Its security-related findings are tracked confidentially, in accordance with the project's security policy (`SECURITY.md`); the others are listed in the public gap register. These findings are neither an independent re-assessment nor a statement that the findings are still present: each must be checked against the current version of the code before being addressed.
+The assessment of 11 December 2026 served as the starting point of this model. That report is not published. Its security findings that are not yet fixed and disclosed are tracked confidentially, in accordance with the project's security policy (`SECURITY.md`); the others are listed in the public gap register. These findings are neither an independent re-assessment nor a statement that the findings are still present: each must be checked against the current version of the code before being addressed.
 
 The acceptance criteria, technical measures, security tests and correction priorities must be defined in the specifications and in the gap register. This version does not prescribe any particular implementation solution or correction schedule.

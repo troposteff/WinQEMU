@@ -6,18 +6,30 @@ Thanks for your interest. Bug reports, ideas and pull requests are all welcome, 
 
 WinQEMU follows a Spec-Driven Development approach: a new feature or a change of behaviour is first described and
 validated, then implemented, and checked against that description. Three founding documents frame every contribution,
-by a person or with an AI agent, and come before the specifications, the architecture decisions and the code:
+by a person or with an AI agent, and come, in this order, before the specifications, the architecture decisions and
+the code (P-SPEC-002):
 
 - [Vision](docs/VISION.md) ([français](docs/VISION.fr.md)): why WinQEMU exists, who it is for, its values and its
   scope, including what it deliberately leaves out.
-- [Fundamental principles](docs/PRINCIPLES.md) ([français](docs/PRINCIPLES.fr.md)): 104 principles with identifiers
+- [Fundamental principles](docs/PRINCIPLES.md) ([français](docs/PRINCIPLES.fr.md)): 105 principles with identifiers
   (`P-DATA-001`, `P-SEC-004`, `P-TEST-010`…) on data integrity, security, user experience, compatibility, tests,
   architecture, the development process, specifications, AI agents and governance.
 - [Threat model](docs/THREAT-MODEL.md) ([français](docs/THREAT-MODEL.fr.md)): trust boundaries, assets, threats
   (`TM-01` to `TM-09`) and the limits of what WinQEMU guarantees.
 
-They describe what the project aims for, not the state of the current code: a gap you find is worth reporting. The
-French versions are the ones the maintainer validated.
+They describe what the project aims for, not the state of the current code: a gap you find is worth reporting, and
+the known ones are in the [gap register](docs/GAP-REGISTER.md). They were written in French, which prevails in case
+of divergence; a change to them is made in both languages at once (P-SPEC-012). You can contribute in English or in
+French.
+
+- **Specifications** live in [`docs/specs/`](docs/specs/), one folder per domain, from
+  [`docs/specs/TEMPLATE.md`](docs/specs/TEMPLATE.md); **architecture decisions** in [`docs/adr/`](docs/adr/), from
+  [`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md).
+- If you work with an AI agent, point it at [`AGENTS.md`](AGENTS.md).
+
+## Reporting a vulnerability
+
+Do not open a public issue for a security problem: follow [`SECURITY.md`](SECURITY.md).
 
 ## Reporting a problem
 
@@ -79,7 +91,8 @@ goes through QMP, and WinQEMU never bundles or downloads QEMU.
 - One subject per pull request, based on `main`.
 - Say what the change is for and why, what it touches, its risks, the tests you ran and their results, and what is
   still uncertain; name the principles (`P-…`) it relates to ([P-DEV-005](docs/PRINCIPLES.md#p-dev-005--transparency-of-changes)).
-  A new feature or a change of behaviour is described first and agreed in an issue or the pull request.
+  A new feature or a change of behaviour is described first, as a specification in `docs/specs/`, and agreed with the
+  maintainer before it is implemented (P-SPEC-004).
 - CI builds the shell and runs the core tests on each pull request. `main` is protected: a pull request is merged only
   once CI passes on it, brought up to date with `main` (the **Update branch** button). The maintainer works the same way,
   through pull requests.

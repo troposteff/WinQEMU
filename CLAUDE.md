@@ -3,69 +3,32 @@
 Interface graphique Windows (WinUI 3) au-dessus de QEMU, visant le confort de VMware ou Hyper-V :
 bibliothèque de VM, assistant de création, console intégrée, instantanés, accélération WHPX.
 
-## Documents fondateurs (Spec-Driven Development, depuis le 13/12/2026)
+## Documents fondateurs et règles de travail
 
-WinQEMU suit une démarche pilotée par les spécifications (P-SPEC-001). **Toute intervention part de trois documents,
-qui priment sur ce fichier** :
+**Lire d'abord [`AGENTS.md`](AGENTS.md)**, point d'entrée commun à tout agent : documents fondateurs, hiérarchie,
+règles de développement, devoir de contradiction, validation et transparence, Pull Requests, confidentialité, décisions
+en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y déroge pas.
 
 | Document | Rôle |
 |---|---|
 | [`docs/VISION.fr.md`](docs/VISION.fr.md) ([EN](docs/VISION.md)) | Raison d'être, public, valeurs, périmètre et exclusions. |
-| [`docs/PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md) ([EN](docs/PRINCIPLES.md)) | 104 principes identifiés (`P-DATA-…`, `P-SEC-…`, `P-UX-…`, `P-COMPAT-…`, `P-TEST-…`, `P-ARCH-…`, `P-DEV-…`, `P-SPEC-…`, `P-AI-…`, `P-GOV-…`). |
+| [`docs/PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md) ([EN](docs/PRINCIPLES.md)) | 105 principes identifiés (`P-DATA-…`, `P-SEC-…`, `P-UX-…`, `P-COMPAT-…`, `P-TEST-…`, `P-ARCH-…`, `P-DEV-…`, `P-SPEC-…`, `P-AI-…`, `P-GOV-…`). |
 | [`docs/THREAT-MODEL.fr.md`](docs/THREAT-MODEL.fr.md) ([EN](docs/THREAT-MODEL.md)) | Frontières de confiance, actifs, menaces `TM-01` à `TM-09`, limites de responsabilité. |
+| [`docs/specs/`](docs/specs/), [`docs/adr/`](docs/adr/) | Spécifications par domaine et décisions d'architecture, à partir de leurs modèles (`TEMPLATE.md`). |
+| [`docs/GAP-REGISTER.md`](docs/GAP-REGISTER.md), [`SECURITY.md`](SECURITY.md) | Écarts connus non confidentiels ; signalement confidentiel des vulnérabilités. |
 
-- **Versions françaises = versions validées par le mainteneur** (v1.0) ; les anglaises en sont la traduction. Un écart
-  de sens entre les deux se signale, il ne se tranche pas.
-- **Hiérarchie** (P-SPEC-002) : vision, principes, spécifications, décisions d'architecture (ADR), implémentation et
-  tests. Un niveau ne contredit pas un niveau supérieur sans révision validée de celui-ci. **Ce fichier n'est pas un
-  document de référence** : il consigne l'implémentation, ses pièges et ses vérifications (niveau 5), et, faute d'ADR à
-  ce jour, les décisions d'architecture prises avec l'utilisateur (niveau 4 de fait). En cas de conflit avec un document
-  fondateur, ce sont eux qui s'appliquent, et le conflit se signale.
-- **Le modèle de menace n'a pas de rang dans P-SPEC-002** (décision en attente) : un conflit entre lui et un autre
-  document s'arrête et se soumet au mainteneur.
-- Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006), il ne
-  se corrige pas hors du périmètre de la demande.
-
-### Règles de travail qui en découlent
-
-- **Rattacher chaque demande aux exigences** : principes (`P-…`) et menaces (`TM-…`) concernés, cités dans la PR.
-- **Spécification avant une nouvelle fonctionnalité ou un changement de comportement voulu** (P-SPEC-004), proportionnée
-  (P-SPEC-003, succincte si la modification est simple) ; pas pour une correction conforme aux exigences existantes ni une
-  refactorisation interne. L'emplacement et le format des spécifications ne sont pas encore décidés : en attendant, la
-  spécification succincte est soumise au mainteneur, et validée par lui, avant d'implémenter.
-- **Devoir de contradiction** (P-AI-005, P-AI-007) : une demande qui contredit un principe, une spécification ou le modèle
-  de menace, qui menace les données ou la sécurité, ou qui repose sur une hypothèse fausse est discutée, avec des
-  alternatives ; si la contradiction est majeure, les modifications concernées sont suspendues jusqu'à l'arbitrage du
-  mainteneur. **Une contradiction qui demande une décision du mainteneur n'est jamais tranchée seul.**
-- **Transparence** (P-AI-003, P-AI-008) : séparer faits vérifiés, hypothèses, déductions, recommandations et
-  incertitudes ; ne jamais dire testé ou vérifié ce qui ne l'a pas été (ce fichier dit « vérifié » seulement pour ce qui
-  l'a été, et comment).
-- **Décisions antérieures** (P-AI-009) : celles de la section Décisions d'architecture ne se remettent pas en cause sans
-  raison nouvelle ; un conflit avec un document fondateur en est une, à soumettre.
-- **Pull Request** (P-DEV-005) : objectif, raisons, composants touchés, impacts, risques, tests faits et résultats,
-  limites et incertitudes, exigences concernées, dans des termes compréhensibles sans expertise en développement. Une
-  PR = un objectif (P-DEV-002, P-DEV-007) ; une refactorisation importante à part d'une évolution (P-ARCH-008).
-- **Revue indépendante** des modifications sensibles (sécurité, intégrité des données, persistance des VM ; P-DEV-006) :
-  la proposer, par un humain ou un autre agent, sans qu'elle remplace la validation du mainteneur.
-- **Fusion** : seulement sur le « oui » explicite du mainteneur (P-DEV-003, P-AI-011) ; jamais de contournement de la
-  protection de `main` ou de la CI (P-DEV-010).
-- **Tests** : jamais supprimés, désactivés ni affaiblis pour faire passer une implémentation (P-TEST-010) ; un prérequis
-  manquant échoue (P-TEST-002, voir Compiler, tester, déployer).
-- **Modifier la vision, les principes ou le modèle de menace** : seulement sur décision explicite du mainteneur
-  (P-AI-011), dans les deux langues à la fois.
-
-### Décisions en attente du mainteneur (relevées le 13/12/2026)
-
-Listées dans la PR qui a introduit ces documents ; à retirer d'ici une fois tranchées.
-
-- Rang du modèle de menace dans la hiérarchie ; langue qui fait foi.
-- Place de ce fichier : connaissance du projet dans un fichier propre à un agent, en français, mêlant décisions et notes
-  d'implémentation (P-AI-001, P-AI-010, P-SPEC-009, P-SPEC-010) ; décisions à reprendre en ADR ou non.
-- Emplacement et format des spécifications et du registre des écarts (cité par le modèle de menace, absent).
-- Rapport d'audit du 11/12/2026 (cité par le modèle de menace, annexe B) et `SECURITY.md` (exigé, §7) absents du dépôt.
-- Décisions consignées ici à confronter au modèle de menace : pare-feu (Accès depuis le réseau), domaine SELinux de
-  l'agent et filtres de qemu-ga (Outils invités), mot de passe dans les fichiers de réponses (installation automatique),
-  canaux d'intégration présents sur toutes les VM, ordre de publication (Store avant la vérification de l'étiquette).
+- **Hiérarchie** (P-SPEC-002) : vision, principes, modèle de menace, spécifications, décisions d'architecture (ADR),
+  implémentation et tests. Le français fait foi pour les documents fondateurs (P-SPEC-012).
+- **Ce fichier n'est pas un document de référence** : il consigne l'implémentation, ses pièges et ses vérifications
+  (niveau 6), et, faute d'ADR à ce jour, les décisions d'architecture prises avec l'utilisateur (section Décisions
+  d'architecture et décisions dispersées dans les sections). En cas de conflit avec un niveau supérieur, c'est ce niveau
+  qui s'applique, et le conflit se signale.
+- **Migration progressive** : cette connaissance doit gagner `docs/ARCHITECTURE.md`, `docs/TESTING.md`,
+  `docs/development.md`, des ADR et des spécifications, rédigés avec le mainteneur. Rien n'est retiré d'ici avant que sa
+  nouvelle place existe et le reprenne. **Ce fichier garde son nom et sa place** : les tests trouvent la racine du dépôt
+  en le cherchant (`TextTests`, `TestHygieneTests`).
+- Le logiciel actuel n'est pas réputé conforme (préambule des principes) : un écart découvert se signale (P-AI-006) et
+  rejoint le registre des écarts ; il ne se corrige pas hors du périmètre de la demande.
 
 ## Structure
 
@@ -76,7 +39,7 @@ Listées dans la PR qui a introduit ces documents ; à retirer d'ici une fois tr
 | `WinQEMU.Cli` | La commande `winqemu` (programme console du paquet) : transmet chaque commande à WinQEMU (voir Ligne de commande). |
 | `WinQEMU.Core.Tests` | Tests xUnit du cœur. Il n'y a pas de tests du shell. |
 | `tools/Generate-Logo.ps1` | Régénère les 64 PNG et l'ICO du logo depuis sa géométrie (voir plus bas). |
-| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), distribution, captures. |
+| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), spécifications, ADR, registre des écarts, distribution, captures. |
 
 Une VM = un dossier sous la bibliothèque (`C:\qemu` par défaut) contenant son descripteur `<nom>.wqvm`
 (JSON), ses disques et sa NVRAM UEFI (`firmware-vars.fd`). Les réglages de l'application

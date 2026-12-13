@@ -244,7 +244,7 @@ They come from the hypervisor, not from QEMU or WinQEMU:
 | `WinQEMU.Core` | Models, QEMU command line, VM lifecycle, QMP, `qemu-img`, QEMU detection, import and export, networks, sharing. |
 | `WinQEMU` | The WinUI 3 application: main window, dialogs, integrated console. |
 | `WinQEMU.Cli` | The `winqemu` command. |
-| `WinQEMU.Core.Tests` | xUnit tests of the core. Those that call the real `qemu-img` are skipped when QEMU is not installed. |
+| `WinQEMU.Core.Tests` | xUnit tests of the core. Those that drive the real QEMU, Perl, Python or `sh` fail when it is missing, unless told to skip it ([CONTRIBUTING.md](CONTRIBUTING.md)). |
 
 Architecture decisions and the platform pitfalls met along the way are described, in French, in
 [`CLAUDE.md`](CLAUDE.md).
@@ -257,16 +257,20 @@ frame every change, whether made by a person or with an AI agent:
 
 - [Vision](docs/VISION.md): why WinQEMU exists, who it is for, its values, its scope and what it deliberately leaves
   out.
-- [Fundamental principles](docs/PRINCIPLES.md): 104 principles on data integrity, security, user experience,
+- [Fundamental principles](docs/PRINCIPLES.md): 105 principles on data integrity, security, user experience,
   compatibility, tests, architecture, the development process, specifications, the use of AI agents and governance,
   each with an identifier such as `P-DATA-001`.
 - [Threat model](docs/THREAT-MODEL.md): the trust boundaries, the assets to protect, the threats taken into account and
   the limits of what WinQEMU can guarantee.
 
-They come first in the project's documents, before the specifications, the architecture decisions and the code
-([`PRINCIPLES.md`](docs/PRINCIPLES.md), P-SPEC-002). They describe the guarantees the project aims for, not a claim
-that the current version already meets them all. They also exist in French (`docs/*.fr.md`), the versions the
-maintainer validated.
+They come first in the project's documents, in this order, before the specifications ([`docs/specs/`](docs/specs/)),
+the architecture decisions ([`docs/adr/`](docs/adr/)) and the code (P-SPEC-002). They describe the guarantees the
+project aims for, not a claim that the current version already meets them all: the known gaps are listed in the
+[gap register](docs/GAP-REGISTER.md). They were written in French (`docs/*.fr.md`), which prevails in case of
+divergence (P-SPEC-012).
+
+To report a vulnerability, do not open a public issue: see [`SECURITY.md`](SECURITY.md). AI agents working on the
+code start from [`AGENTS.md`](AGENTS.md).
 
 ## How WinQEMU is developed
 
@@ -287,9 +291,10 @@ implements; the choices are recorded in [`CLAUDE.md`](CLAUDE.md) with the reason
 **How the code is checked.** I do not review the code line by line. It is judged by its behaviour, which is checked
 in several ways:
 
-- **Automated tests**: over 750 xUnit tests of the core (`WinQEMU.Core.Tests`), some of them against the real
-  `qemu-img` (snapshot chains, linked clones, encryption, import safety). Every fix to the QEMU command line comes with
-  a test.
+- **Automated tests**: over 900 xUnit test cases of the core (`WinQEMU.Core.Tests`), some of them against the real
+  `qemu-img` and `qemu-io` (snapshot chains, linked clones, encryption, import safety). CI installs QEMU and runs them
+  all: a run in which a test is skipped, or fewer tests run, fails. Every fix to the QEMU command line comes with a
+  test.
 - **Checks in the real application, on real guests**: every feature is tried in WinQEMU itself on Ubuntu, Debian,
   Fedora, openSUSE and Windows 11 guests before it is considered done. Copies are compared by SHA-256, unattended
   installations are run from start to finish, keyboard and mouse state is read back inside the guest. What could not

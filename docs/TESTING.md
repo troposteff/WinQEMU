@@ -58,7 +58,7 @@ WinQEMU uses unit, integration, end-to-end, regression, security, robustness and
 
 ### 2.2. Test relevance
 
-A test must verify an identifiable behaviour, contain relevant assertions and be able to detect an incorrect implementation of the behaviour it claims to verify. No test must be added solely to artificially improve coverage.
+A test must verify an identifiable behaviour, contain relevant assertions and be able to detect an incorrect implementation of the behaviour it claims to verify. Tests must not be added solely to artificially improve coverage.
 
 ### 2.3. Code coverage
 
@@ -70,7 +70,7 @@ Coverage prioritizes components whose failure could compromise data integrity, h
 
 ### 2.5. Reliability of results
 
-Mandatory prerequisites are explicitly checked. A missing mandatory prerequisite causes validation to fail explicitly. No test must be removed, weakened or bypassed solely to obtain a successful validation.
+Mandatory prerequisites are explicitly checked. A missing mandatory prerequisite causes validation to fail explicitly. Tests must not be removed, weakened or bypassed solely to obtain a successful validation.
 
 ### 2.6. Regression testing
 
@@ -169,7 +169,7 @@ Conclusions, responses and decisions are retained. Fixes arising from a review u
 
 ### 5.6. Human authority
 
-Independent review never replaces final human approval. A maintainer's decision does not waive mandatory requirements.
+Independent review never replaces final human validation. A maintainer's decision does not waive mandatory requirements.
 
 ## 6. Continuous integration
 
@@ -186,7 +186,7 @@ Every change proposed for merge must satisfy the following checks:
 - Retention of validation results.
 - Validation on a branch up to date with the target branch.
 
-Merging requires explicit human approval. Coverage measurement is mandatory, but no global coverage threshold gates merging.
+Merging requires explicit human authorization. Coverage measurement is mandatory, but no global coverage threshold gates merging.
 
 ### 6.2. Campaign categories
 
@@ -199,7 +199,7 @@ Validation mechanisms themselves are checked regularly. A missing mandatory prer
 
 ### 6.4. Intermittent failures
 
-Intermittent failures must be analysed and documented. A rerun may aid diagnosis, but its success alone does not invalidate a previous failure. No mandatory test must be disabled or weakened to artificially resolve a stability problem.
+Intermittent failures must be analysed and documented. A rerun may aid diagnosis, but its success alone does not invalidate a previous failure. Mandatory tests must not be disabled or weakened to artificially resolve a stability problem.
 
 ### 6.5. Reproducibility
 
@@ -221,7 +221,7 @@ Fixes that could reveal an unfixed vulnerability are prepared in a private envir
 
 ### 7.2. Enhanced validation
 
-Validation includes confirmation of the vulnerability where possible, root cause analysis, regression tests where technically possible, verification of relevant trust boundaries, analysis of residual risks, a strong preference for independent review, and final human approval. Bypass scenarios are studied according to risk.
+Validation includes confirmation of the vulnerability where possible, root cause analysis, regression tests where technically possible, verification of relevant trust boundaries, analysis of residual risks, a strong preference for independent review, and final human validation. Bypass scenarios are studied according to risk.
 
 ### 7.3. Vulnerability classification
 
@@ -244,7 +244,7 @@ Security validation must remain reproducible independently of the CI provider.
 
 ### 7.6. Coordinated disclosure
 
-Publication of fixes and advisories follows `SECURITY.md`. No publication may take place without explicit human approval.
+Publication of fixes and advisories follows `SECURITY.md`. No publication may take place without explicit human validation.
 
 ## 8. Pre-release validation
 
@@ -263,7 +263,7 @@ Publication of fixes and advisories follows `SECURITY.md`. No publication may ta
 
 1. Prepare the version, its scope and release notes.
 2. Perform full validation: CI, applicable functional tests and reviews.
-3. Merge into `main` after human approval and successful mandatory checks.
+3. Merge into `main` after human authorization and successful mandatory checks.
 4. Run pre-release checks on the reference commit, build and verify the package.
 5. Submit the package to the Microsoft Store for certification.
 6. Verify actual availability and the distributed package.
@@ -273,11 +273,11 @@ Release-specific checks must be executable before Store submission, without wait
 
 ### 8.3. Confidential workflow
 
-1. Prepare and validate the fix in the private workflow: CI, review and human approval.
+1. Prepare and validate the fix in the private workflow: CI, review and human validation.
 2. Freeze the candidate sources and prepare the final package with its traceability evidence.
 3. Submit the package to the Microsoft Store for certification with deferred manual publication.
 4. After certification, obtain human authorization for disclosure.
-5. Open the public PR, run mandatory checks and merge after human approval.
+5. Open the public PR, run mandatory checks and merge after human validation.
 6. Verify that the release sources match the certified package, then manually trigger Store publication and verify availability.
 7. Publish the GitHub release and security advisory according to coordinated disclosure.
 
@@ -290,7 +290,7 @@ Early certification does not entirely eliminate the exposure window between open
 - Each package is linked to a precise Git commit and build and integrity evidence. For a privately prepared fix, correspondence with the published sources must be demonstrated even if commit identifiers differ after merging.
 - Any change affecting the package after validation requires appropriate revalidation and, if necessary, recertification.
 - A release is not complete until the version is actually available.
-- Every release remains subject to explicit human approval.
+- Every release remains subject to explicit human authorization.
 - In the event of a post-release regression, the project provides a procedure for a fix or a return to a safe version, depending on the distribution channel's capabilities.
 
 Technical procedures are described in the [distribution documentation](distribution.md), which must remain consistent with this strategy.

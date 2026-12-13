@@ -15,7 +15,7 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
 | [`docs/PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md) ([EN](docs/PRINCIPLES.md)) | 105 principes identifiés (`P-DATA-…`, `P-SEC-…`, `P-UX-…`, `P-COMPAT-…`, `P-TEST-…`, `P-ARCH-…`, `P-DEV-…`, `P-SPEC-…`, `P-AI-…`, `P-GOV-…`). |
 | [`docs/THREAT-MODEL.fr.md`](docs/THREAT-MODEL.fr.md) ([EN](docs/THREAT-MODEL.md)) | Frontières de confiance, actifs, menaces `TM-01` à `TM-09`, limites de responsabilité. |
 | [`docs/specs/`](docs/specs/), [`docs/adr/`](docs/adr/) | Spécifications par domaine et décisions d'architecture, à partir de leurs modèles (`TEMPLATE.md`). |
-| [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) | Stratégie de validation : niveaux, tests, environnements, campagnes manuelles, revue indépendante, CI, correctifs de sécurité, étapes avant publication. Applique les documents fondateurs sans les remplacer. |
+| [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) | Stratégie de validation : niveaux, tests, environnements, campagnes manuelles, revue indépendante, CI, correctifs de sécurité, étapes avant publication. Document transversal d'application des principes : ses règles valent pour les spécifications, les ADR et l'implémentation ; subordonné aux documents fondateurs, il n'ajoute aucun niveau à la hiérarchie. |
 | [`docs/GAP-REGISTER.md`](docs/GAP-REGISTER.md), [`SECURITY.md`](SECURITY.md) | Écarts connus non confidentiels ; signalement confidentiel des vulnérabilités. |
 
 - **Hiérarchie** (P-SPEC-002) : vision, principes, modèle de menace, spécifications, décisions d'architecture (ADR),

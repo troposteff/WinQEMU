@@ -18,7 +18,8 @@ the code (P-SPEC-002):
   (`TM-01` to `TM-09`) and the limits of what WinQEMU guarantees.
 
 How a contribution is validated is set out in the [validation strategy](docs/TESTING.md)
-([français](docs/TESTING.fr.md)), which applies these documents without replacing them: validation proportionate to
+([français](docs/TESTING.fr.md)), a cross-cutting document that applies these principles to specifications,
+architecture decisions and code alike, and stays subordinate to them: validation proportionate to
 the change (§1.3), mandatory checks that are never bypassed (§1.4), results that say what was and was not verified
 (§1.5), and reviews (§5).
 

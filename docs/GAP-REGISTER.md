@@ -353,8 +353,8 @@ the requirements concerned, then update the entry.
   Pull requests do always run it.
 - **Impact**: the state of `main` after merging such a change is not checked as such (the pull request was).
 - **Priority**: P4. **Status**: Open.
-- **Validation**: every push to `main` runs the mandatory checks; or the strategy is clarified by the maintainer if the
-  pull request run is judged sufficient.
+- **Validation**: every push to `main` runs the mandatory checks. The maintainer kept the CI1 requirement as written
+  (14 December 2026): the run on the pull request does not replace it.
 
 ### GAP-030
 

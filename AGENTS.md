@@ -26,9 +26,12 @@ preparatory revisions (maintainer's decision, 13 December 2026).
 
 **Validation strategy**: [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) says how the project
 validates its changes: validation levels, automated tests, environments, manual campaigns, independent review,
-continuous integration, security fixes and the steps before a release. It applies the founding documents and does not
-replace them; in case of conflict, the hierarchy below applies. It describes the expected guarantees, implemented
-progressively: what is not in place yet is tracked in the gap register.
+continuous integration, security fixes and the steps before a release. It is a cross-cutting document that applies the
+fundamental principles: its validation rules apply to specifications, architecture decisions and the implementation
+alike, and it stays subordinate to the founding documents (maintainer's decision, 14 December 2026). It adds no level
+to the hierarchy below, which is unchanged; in case of conflict with a founding document, the founding document
+prevails. It describes the expected guarantees, implemented progressively: what is not in place yet is tracked in the
+gap register.
 
 ## 2. Hierarchy (P-SPEC-002)
 

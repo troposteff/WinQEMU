@@ -62,21 +62,44 @@ Until the coordinated disclosure, nothing public may reveal the vulnerability. T
 pull request descriptions, commit messages, release notes, the gap register) and also what would let a reader infer
 it: **the code change itself, its tests and its comments**.
 
-- The fix and its tests are developed privately, in the temporary private fork that GitHub attaches to the security
-  advisory, or locally without being pushed. They are not pushed to a public branch or opened as a public pull request
-  before the disclosure.
+Such a fix follows the confidential path of the [validation strategy](docs/TESTING.md) (§7 and §8.3):
+
+- **Private preparation.** The fix and its tests are developed and validated privately: locally without being pushed,
+  in the temporary private fork that GitHub attaches to the security advisory, or in a separate private repository
+  whose continuous integration offers guarantees equivalent to the public one (the same mandatory checks, results tied
+  to the exact commit tested). The advisory's private fork runs no continuous integration: a fix prepared there is
+  validated by an equivalent run elsewhere. Nothing is pushed to a public branch or opened as a public pull request
+  before the disclosure is authorized.
+- **Certification ahead of disclosure.** The final package is built from the frozen sources of the candidate, with its
+  traceability evidence, and submitted to the Microsoft Store for certification with **deferred manual publication**,
+  so that the fixed version can be made available soon after its code becomes public.
+- **Explicit human authorization.** The disclosure, starting with the public pull request, needs the maintainer's
+  explicit authorization, given after certification. The fix then goes through that pull request like any other change:
+  all mandatory checks, merged only after human validation. **The protection of `main` and the mandatory checks stay
+  fully in force**; no fix is merged around them.
+- **Residual exposure window.** Between the publication of the fix in the source code and the effective availability
+  of the fixed version, a short window remains in which the change is public and not every user can install it yet.
+  It **must be kept as short as possible**: once the published sources are shown to match the certified package, the
+  Store publication is triggered without delay and its effective availability checked, then the GitHub release and the
+  advisory are published.
+- **Coordinated disclosure.** The timing of the public pull request, the release and the advisory is agreed with the
+  reporter, if there is one, as described below.
 - Public commit messages, release notes and Store listings do not describe the vulnerability before the disclosure.
-- The fix, its tests and the advisory are published together, once the fixed version is available to users or on the
-  date agreed with the reporter.
 - If a change that must be public would reveal the vulnerability, it waits for the disclosure; the maintainer decides
   any exception, weighing the risk for users.
+
+**This path is not considered operational until its feasibility has been demonstrated**, in particular the Store
+submission with deferred manual publication and the proof that the published sources match the certified package
+(see the [gap register](docs/GAP-REGISTER.md), GAP-035 and GAP-036). If its guarantees cannot be met, the release is
+suspended and the maintainer decides.
 
 WinQEMU is maintained by volunteers: delays are best effort. You will be kept informed of the progress.
 
 ## Coordinated disclosure
 
 WinQEMU follows a responsible, coordinated disclosure policy. The publication date is agreed with the reporter, taking
-into account the availability of the fix, protective measures and the risk for users.
+into account the availability of the fix, protective measures, the risk for users and the short exposure window
+described above.
 
 Once the fix is available, a security advisory is published on GitHub. It states the versions concerned, the potential
 consequences and the corrective measures. The project does not conceal vulnerabilities that affect its users.

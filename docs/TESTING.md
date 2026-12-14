@@ -1,7 +1,7 @@
 # WinQEMU — Validation strategy
 
 - **Version:** 1.0
-- **Status:** Validated by the maintainer; initial version to be integrated into the repository.
+- **Status:** Validated by the maintainer.
 - **Reference language:** French — [version française](TESTING.fr.md).
 - **References:** [Vision](VISION.md), [fundamental principles](PRINCIPLES.md), [threat model](THREAT-MODEL.md), [security policy](../SECURITY.md).
 

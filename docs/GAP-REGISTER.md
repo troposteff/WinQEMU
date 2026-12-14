@@ -14,8 +14,9 @@ its non-confidential findings, from the review of the founding documents, from G
 the [validation strategy](TESTING.md) with the mechanisms in place (14 December 2026, checked against the repository
 at that date), and, from GAP-040 on, from the comparison of the [target architecture](ARCHITECTURE.md) with the code of
 commit `623f1e1` (14 December 2026; findings checked in the code, behaviours not run unless the entry says so). The
-priorities of GAP-040 to GAP-048 were proposed by the maintainer on 14 December 2026, to be confirmed from actual
-impacts and the evidence available. Where that assessment marked an effect as
+priorities of GAP-040 to GAP-049 were proposed by the maintainer on 14 December 2026; after an independent review, the
+maintainer kept those of GAP-040 to GAP-043 and GAP-049 and raised GAP-006 and GAP-008 to P2. All remain re-assessable
+once the actual impacts are verified, and an impact the entry calls not demonstrated is not to be read as shown. Where that assessment marked an effect as
 a hypothesis, the entry says so.
 
 **Entries taken from the audit are not re-verified** unless the entry says so, and their priorities, derived from its
@@ -47,9 +48,9 @@ the requirements concerned, then update the entry.
 | [GAP-003](#gap-003) | Saving a machine deletes the other descriptors in its folder | P2 | Open |
 | [GAP-004](#gap-004) | A WebDAV upload destroys the host file before receiving the new one | P2 | Open |
 | [GAP-005](#gap-005) | Some operations act on the machine selected later, not the one they started on | P3 | Open |
-| [GAP-006](#gap-006) | A starting machine is treated as stopped | P3 | Open |
+| [GAP-006](#gap-006) | A starting machine is treated as stopped | P2 | Open |
 | [GAP-007](#gap-007) | Merging a snapshot across several disks is not atomic | P3 | Open |
-| [GAP-008](#gap-008) | A session's state is changed from several threads without synchronization | P3 | Open |
+| [GAP-008](#gap-008) | A session's state is changed from several threads without synchronization | P2 | Open |
 | [GAP-009](#gap-009) | A machine deleted while starting or stopping is not powered off | P3 | Open |
 | [GAP-010](#gap-010) | Settings can stop being saved without telling the user | P3 | Open |
 | [GAP-011](#gap-011) | The command line and the window can act on the same machine at once | P3 | Open |
@@ -152,7 +153,7 @@ the requirements concerned, then update the entry.
 - **Gap**: while a machine is starting, the interface treats it as stopped: hardware, snapshots, cloning, encryption and
   conversion to a template remain available. The actual consequence has not been demonstrated.
 - **Impact**: an operation meant for a stopped machine may run on one being started.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review: with GAP-042 and GAP-043, one work item that makes the lifecycle reliable, based on the virtual machine specification SPEC-VIRTUAL-MACHINES-001, to be added by its own pull request; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: these operations refused while starting, checked in the interface and by the command line.
 
 ### GAP-007
@@ -170,7 +171,7 @@ the requirements concerned, then update the entry.
 - **Gap**: a VM session's state is written from several threads without synchronization; pause and resume do not take
   the session's lock; disposal releases the lock while unawaited tasks may still wait on it.
 - **Impact**: rare inconsistent states, hard to reproduce.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review: with GAP-042 and GAP-043, one work item that makes the lifecycle reliable, based on the virtual machine specification SPEC-VIRTUAL-MACHINES-001, to be added by its own pull request; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: review of the session's state handling, with tests of concurrent transitions.
 
 ### GAP-009
@@ -486,9 +487,10 @@ the requirements concerned, then update the entry.
   rewriting descriptors and settings on loading (`VmManager.MoveMulticastSegmentsToNetworks`), without saying so or
   keeping the original. Nothing keeps fields a version does not know (hypothesis from the serializer's default
   behaviour, not run: an older WinQEMU, installed from a GitHub release, would rewrite a newer file without them).
-- **Impact**: a return to an older version can drop fields of a newer one, including those that record dependencies
-  between disks; a migration cannot be identified, tested or undone as such.
-- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Impact**: a return to an older version would drop fields of a newer one, including those that record dependencies
+  between disks (not demonstrated: deduced from the serializer's documented behaviour); a migration cannot be
+  identified, tested or undone as such.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: a version in each persisted format, migrations as tested steps that keep the original, and a newer
   file refused or kept intact by an older version.
 
@@ -498,10 +500,12 @@ the requirements concerned, then update the entry.
 - **Gap**: the library folder tree, the virtual networks (which the machines' network cards name by identifier) and the
   location of the library are kept in `settings.json`, in the storage of the MSIX package. Uninstalling WinQEMU, or
   moving to another package identity other than the one import covered (GitHub to Store), deletes them; the machines
-  themselves and their disks stay.
+  themselves and their disks stay. The virtual network configuration and the library organisation are user data
+  (maintainer's decision, 14 December 2026).
 - **Impact**: after a reinstallation, the library has to be found again, its folders are lost and network cards point
-  to networks that no longer exist.
-- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+  to networks that no longer exist (deduced from where these data are stored, which the package's removal deletes; not
+  checked by an uninstallation).
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: as [ARCHITECTURE](ARCHITECTURE.md) §6.1 sets the scope (maintainer's decision, 14 December 2026):
   the library organisation, the virtual networks and the operating policies survive an uninstallation and
   reinstallation, either kept directly or through a reliable backup and restore mechanism; user preferences can be
@@ -513,14 +517,15 @@ the requirements concerned, then update the entry.
 - **Gap**: the session states (`VmState`) have no specified transition table, and some transitions do not depend on the
   current state: a `SHUTDOWN` event from QEMU sets "stopping" even while starting; a QEMU process that ends with an
   error while paused or stopping is shown as stopped, without the error; the loss of the QMP connection while QEMU still
-  runs is not noticed (`QmpClient.Disconnected` has no subscriber: the machine stays "running" and every command fails);
+  runs is not noticed (`QmpClient.Disconnected` has no subscriber: the machine would stay "running" with every command
+  failing, as read in the code, not run);
   "error" counts as stopped for starting but not for cloning or export. Related to GAP-006 and GAP-008, which cover the
   starting state and thread safety.
 - **Impact**: the state shown can be wrong, a crash can go unreported, and the operations allowed depend on which
   check the caller uses.
-- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
-- **Validation**: a specification of the states and transitions, one place that applies it, and tests of each
-  transition, including events received in an unexpected state.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
+- **Validation**: the states and transitions specified (SPEC-VIRTUAL-MACHINES-001, to be added), one place that applies
+  them, and tests of each transition, including events received in an unexpected state.
 
 ### GAP-043
 
@@ -529,7 +534,7 @@ the requirements concerned, then update the entry.
   The shell tells executions apart by the guest agent's port or the process number, and background tasks
   (shared-folder serving, boot key) stop on the machine's state rather than on the end of their execution.
 - **Impact**: work started for one execution could act on the next one. Not demonstrated.
-- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Priority**: P3 (maintainer's decision, 14 December 2026, after an independent review, in particular as a prerequisite of the lifecycle work; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: an identifier per execution, carried by the tasks and events that belong to it, and a test in which
   QEMU is relaunched while such a task runs.
 
@@ -608,6 +613,6 @@ the requirements concerned, then update the entry.
   and reported to the user without blocking; no prior confirmation is needed.
 - **Impact**: a user who sees WinQEMU's audio session open while the guest is silent, or hears a difference, has no
   way of knowing why.
-- **Priority**: P4 (proposed; to be confirmed). **Status**: Open.
+- **Priority**: P4 (maintainer's decision, 14 December 2026). **Status**: Open.
 - **Validation**: the fallback written to the machine's log and shown in a non-blocking notice, checked on a PC where
   capture is refused; the expected behaviour and security guarantees of the SDL output reviewed.

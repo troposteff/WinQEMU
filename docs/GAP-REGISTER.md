@@ -13,7 +13,9 @@ help exploit a weakness.
 its non-confidential findings, from the review of the founding documents, from GAP-028 on, from the comparison of
 the [validation strategy](TESTING.md) with the mechanisms in place (14 December 2026, checked against the repository
 at that date), and, from GAP-040 on, from the comparison of the [target architecture](ARCHITECTURE.md) with the code of
-commit `623f1e1` (14 December 2026; findings checked in the code, behaviours not run unless the entry says so). Where that assessment marked an effect as
+commit `623f1e1` (14 December 2026; findings checked in the code, behaviours not run unless the entry says so). The
+priorities of GAP-040 to GAP-048 were proposed by the maintainer on 14 December 2026, to be confirmed from actual
+impacts and the evidence available. Where that assessment marked an effect as
 a hypothesis, the entry says so.
 
 **Entries taken from the audit are not re-verified** unless the entry says so, and their priorities, derived from its
@@ -79,15 +81,16 @@ the requirements concerned, then update the entry.
 | [GAP-037](#gap-037) | No procedure for a regression found after a release | P4 | Open |
 | [GAP-038](#gap-038) | Reviews and their findings are not recorded systematically | P4 | Open |
 | [GAP-039](#gap-039) | No procedure for intermittent test failures | P4 | Open |
-| [GAP-040](#gap-040) | Persisted formats carry no version and are migrated silently | P3 | Open |
-| [GAP-041](#gap-041) | Library data kept in the package's storage is lost when WinQEMU is uninstalled | To decide | Open |
-| [GAP-042](#gap-042) | The virtual machine lifecycle is not specified and some transitions are inconsistent | P3 | Open |
-| [GAP-043](#gap-043) | A QEMU execution has no identity of its own | P4 | Open |
+| [GAP-040](#gap-040) | Persisted formats carry no version and are migrated silently | P2 | Open |
+| [GAP-041](#gap-041) | Library data kept in the package's storage is lost when WinQEMU is uninstalled | P2 | Open |
+| [GAP-042](#gap-042) | The virtual machine lifecycle is not specified and some transitions are inconsistent | P2 | Open |
+| [GAP-043](#gap-043) | A QEMU execution has no identity of its own | P3 | Open |
 | [GAP-044](#gap-044) | Business rules and multi-file operations live in the presentation layer | P3 | Open |
-| [GAP-045](#gap-045) | QEMU capabilities are mostly assumed rather than detected | P4 | Open |
+| [GAP-045](#gap-045) | QEMU capabilities are mostly assumed rather than detected | P3 | Open |
 | [GAP-046](#gap-046) | Several long operations cannot be cancelled and show no progress | P4 | Open |
-| [GAP-047](#gap-047) | Diagnostics have no levels, persistence or correlation | P4 | Open |
+| [GAP-047](#gap-047) | Diagnostics have no levels, persistence or correlation | P3 | Open |
 | [GAP-048](#gap-048) | Structural decisions are not recorded as ADRs and no architecture rule is checked automatically | P4 | Open |
+| [GAP-049](#gap-049) | Falling back from DirectSound to SDL sound output is neither logged nor shown | P4 | Open |
 
 ## Entries
 
@@ -485,7 +488,7 @@ the requirements concerned, then update the entry.
   behaviour, not run: an older WinQEMU, installed from a GitHub release, would rewrite a newer file without them).
 - **Impact**: a return to an older version can drop fields of a newer one, including those that record dependencies
   between disks; a migration cannot be identified, tested or undone as such.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: a version in each persisted format, migrations as tested steps that keep the original, and a newer
   file refused or kept intact by an older version.
 
@@ -498,9 +501,11 @@ the requirements concerned, then update the entry.
   themselves and their disks stay.
 - **Impact**: after a reinstallation, the library has to be found again, its folders are lost and network cards point
   to networks that no longer exist.
-- **Priority**: to decide. **Status**: Open.
-- **Validation**: these data survive an uninstallation and reinstallation, or can be exported and restored; checked on
-  an installed package.
+- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: as [ARCHITECTURE](ARCHITECTURE.md) §6.1 sets the scope (maintainer's decision, 14 December 2026):
+  the library organisation, the virtual networks and the operating policies survive an uninstallation and
+  reinstallation, either kept directly or through a reliable backup and restore mechanism; user preferences can be
+  exported and restored; rebuildable caches and temporary files are excluded. Checked on an installed package.
 
 ### GAP-042
 
@@ -513,7 +518,7 @@ the requirements concerned, then update the entry.
   starting state and thread safety.
 - **Impact**: the state shown can be wrong, a crash can go unreported, and the operations allowed depend on which
   check the caller uses.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: a specification of the states and transitions, one place that applies it, and tests of each
   transition, including events received in an unexpected state.
 
@@ -524,7 +529,7 @@ the requirements concerned, then update the entry.
   The shell tells executions apart by the guest agent's port or the process number, and background tasks
   (shared-folder serving, boot key) stop on the machine's state rather than on the end of their execution.
 - **Impact**: work started for one execution could act on the next one. Not demonstrated.
-- **Priority**: P4. **Status**: Open.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: an identifier per execution, carried by the tasks and events that belong to it, and a test in which
   QEMU is relaunched while such a task runs.
 
@@ -539,7 +544,7 @@ the requirements concerned, then update the entry.
   them through `MainViewModel.RunCommandAsync`. A narrower case of GAP-027.
 - **Impact**: these rules cannot be tested without the interface (GAP-026), and a path that bypasses the view-model
   (relaunch after a guest restart) skips some of them.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: each rule in an application service shared by the window and the command line, with core tests;
   moved one at a time (P-ARCH-007).
 
@@ -551,7 +556,7 @@ the requirements concerned, then update the entry.
   clipboard and stream back-ends, USB passthrough, audio back-ends) are assumed. A missing one is known only when QEMU
   exits, from its last line; some fallbacks are written only to the machine's log.
 - **Impact**: a QEMU build without one of these features fails late, with a message the user may not understand.
-- **Priority**: P4. **Status**: Open.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: the capabilities a machine needs are checked before it starts, and a missing one is refused with an
   explanation, tested with a QEMU that lacks it.
 
@@ -562,7 +567,7 @@ the requirements concerned, then update the entry.
   (which repairs disk chains and opens encrypted images under the session's lock), snapshots, compaction and encryption
   cannot be cancelled, and snapshots show no progress. Powering off a machine waits for the end of its start.
 - **Impact**: a long operation can only be waited for.
-- **Priority**: P4. **Status**: Open.
+- **Priority**: P4 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: these operations cancellable at safe points, with their progress, and a test that cancels each one
   without loss.
 
@@ -573,7 +578,7 @@ the requirements concerned, then update the entry.
   no levels, components or operation identifiers; `crash.log` is deleted as a whole beyond 512 KiB rather than rotated;
   the failure of a QMP event handler is written only to the debugger output.
 - **Impact**: an incident cannot be investigated after the fact, nor followed across components.
-- **Priority**: P4. **Status**: Open.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
 - **Validation**: a specified log format with levels, persisted with a size limit and a rotation, and the diagnostic
   report built from it.
 
@@ -586,6 +591,23 @@ the requirements concerned, then update the entry.
   layers) is checked automatically.
 - **Impact**: a decision can be undone without anyone seeing what it rested on, and a dependency between layers can
   creep in unnoticed.
-- **Priority**: P4. **Status**: Open.
-- **Validation**: the structural decisions written as ADRs (P-ARCH-012), and the rules the maintainer chooses checked
-  by tests run in CI.
+- **Priority**: P4 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: the structural decisions written progressively as **retroactive ADRs** (P-ARCH-012), marked as such,
+  each keeping apart the historical facts, the justifications actually known, the missing information and the current
+  assessment, without inventing a justification or attributing a validation that did not take place (maintainer's
+  decision, 14 December 2026); and the architecture rules the maintainer chooses checked by tests run in CI.
+
+### GAP-049
+
+- **Requirements**: P-UX-006, [ARCHITECTURE](ARCHITECTURE.md) §4.4, §11.4.
+- **Gap**: when Windows refuses sound capture to WinQEMU, a machine with sound uses QEMU's SDL output instead of
+  DirectSound (`QemuArgumentBuilder`, `HostAudio.CanCapture`), so that QEMU does not exit. The choice is made silently:
+  nothing is written to the machine's log and the user is not told. SDL keeps an audio session open from the start,
+  where DirectSound opens one only when the guest first plays. The maintainer decided (14 December 2026) that this
+  fallback is acceptable if it keeps the expected behaviour and the security guarantees, and that it must be logged
+  and reported to the user without blocking; no prior confirmation is needed.
+- **Impact**: a user who sees WinQEMU's audio session open while the guest is silent, or hears a difference, has no
+  way of knowing why.
+- **Priority**: P4 (proposed; to be confirmed). **Status**: Open.
+- **Validation**: the fallback written to the machine's log and shown in a non-blocking notice, checked on a PC where
+  capture is refused; the expected behaviour and security guarantees of the SDL output reviewed.

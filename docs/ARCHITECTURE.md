@@ -1,7 +1,7 @@
 # WinQEMU — Architecture
 
 **Version:** 1.0  
-**Status:** validated by the maintainer; initial version to be integrated into the repository.  
+**Status:** Validated by the maintainer.  
 **Language:** English translation of the [authoritative French version](ARCHITECTURE.fr.md).
 
 ## Preamble
@@ -243,6 +243,10 @@ The `.wqvm` descriptors constitute the authoritative source of virtual machine c
 
 Data must remain accessible, capable of being backed up, and recoverable independently of the WinQEMU installation.
 
+This requirement covers the persistent data needed to recover and use the virtual environment, notably virtual machine configurations, disks, snapshots, UEFI variables, virtual networks, the organisation of the library and operating policies. User preferences must be capable of being exported and restored. Rebuildable caches and temporary files are not covered.
+
+Preserving these data directly, or a reliable backup and restore mechanism, are both acceptable solutions.
+
 ### 6.2. Databases
 
 A database may be considered when it addresses a genuine technical need, notably indexing, searching or caching.
@@ -395,7 +399,7 @@ Structuring decisions are documented and validated in accordance with P-ARCH-009
 
 WinQEMU retains WinUI 3 as its primary graphical user interface technology and favours the MVVM pattern.
 
-Any structuring technology migration must address a demonstrated need and undergo prior validation.
+Any architecturally significant technology migration must address a demonstrated need and undergo prior validation.
 
 ### 9.2. Separation of responsibilities
 

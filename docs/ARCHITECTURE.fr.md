@@ -1,7 +1,7 @@
 # WinQEMU — Architecture
 
 **Version :** 1.0  
-**Statut :** validé par le mainteneur ; version initiale à intégrer au dépôt.  
+**Statut :** Validé par le mainteneur.  
 **Langue :** français, version de référence ([English](ARCHITECTURE.md)).
 
 ## Préambule
@@ -242,6 +242,10 @@ WinQEMU privilégie une architecture de persistance fondée sur le système de f
 Les descripteurs `.wqvm` constituent la source de référence des configurations des machines virtuelles.
 
 Les données doivent rester accessibles, sauvegardables et récupérables indépendamment de l'installation de WinQEMU.
+
+Cette exigence couvre les données persistantes nécessaires à la récupération et à l'utilisation de l'environnement virtuel, notamment les configurations des machines virtuelles, les disques, les instantanés, les variables UEFI, les réseaux virtuels, l'organisation de la bibliothèque et les politiques de fonctionnement. Les préférences de l'utilisateur doivent pouvoir être exportées et restaurées. Les caches reconstructibles et les fichiers temporaires ne sont pas concernés.
+
+La préservation directe de ces données ou un mécanisme fiable de sauvegarde et de restauration constituent des solutions acceptables.
 
 ### 6.2. Bases de données
 

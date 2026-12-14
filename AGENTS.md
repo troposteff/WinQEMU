@@ -38,7 +38,10 @@ architecture WinQEMU moves towards: a modular monolith in four logical layers (p
 domain core, technical infrastructure), the integration of QEMU, the virtual machine lifecycle, persistence,
 concurrency, security, the interface, dependencies, diagnostics and the handling of technical debt. It applies the
 founding documents, consistently with the validation strategy, and does not change the hierarchy below; specifications
-and ADRs refine behaviours and technical decisions within its framework. It does not certify the current software:
+and ADRs refine behaviours and technical decisions within its framework. The target architecture and the validation
+strategy are complementary cross-cutting documents, both subordinate to the founding documents: neither prevails over
+the other, and a contradiction between them is submitted to the maintainer, on the basis of the founding documents
+(maintainer's decision, 14 December 2026). It does not certify the current software:
 gaps are addressed progressively (§12), by targeted and reversible refactorings, never by a rewrite.
 
 ## 2. Hierarchy (P-SPEC-002)
@@ -79,7 +82,10 @@ implementation, and the documents above override them.
 - **Structural architectural decisions** (P-ARCH-009): a change with significant consequences for security,
   compatibility, data, dependencies or features needs a documented proposal, validated by the maintainer beforehand,
   explained in terms the maintainer can follow. Significant decisions are recorded as ADRs (P-SPEC-009), from
-  [`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md).
+  [`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md). Structural decisions taken before ADRs existed (recorded in
+  `CLAUDE.md`) are written up progressively as **retroactive ADRs**, marked as such, which keep apart the historical
+  facts, the justifications actually known, the missing information and the current assessment; they never invent a
+  justification nor attribute a validation that did not take place (maintainer's decision, 14 December 2026).
 - **Tests** (P-TEST-010): never deleted, disabled, bypassed or weakened for the sole purpose of making an incorrect
   implementation pass; a change to an expected behaviour needs a legitimate correction of the test or a validated
   evolution of the requirements. A bug fix comes, when technically possible, with a test able to detect its recurrence

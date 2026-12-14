@@ -273,6 +273,17 @@ package for removal, shows the draft, and sends it to certification only on "yes
   since the commit that set the version, or the Store would certify code no commit holds and the GitHub release would tag
   other sources. The built commit is written to `artifacts\store\v<version>\build.json`; `Publish-Store.ps1 -SkipBuild`
   refuses a package whose application has changed since.
+- **Published sources = certified sources** (`tools/Assert-PackageSources.ps1`, GAP-036): `New-GitHubRelease.ps1` takes the
+  built commit from `build.json` (or `-BuiltCommit` on a PC without it) and refuses unless the current commit holds the
+  same application sources, compared file by file in the Git trees (WinQEMU, WinQEMU.Core, WinQEMU.Cli, `.gitattributes`
+  and root build files). Identifiers may differ, as after a squash merge or for a branch prepared elsewhere
+  ([validation strategy](TESTING.md) §8.4); the built commit must be fetched into the clone.
+- **Built, submitted and certified package** (GAP-036): `build.json` also records the .NET SDK, the packages NuGet restored
+  for the application (by their SHA-512, listed in `build-inputs.txt`) and the package's SHA-256; `Publish-Store.ps1`
+  uploads only that package and records it in `submitted.json`; `New-GitHubRelease.ps1` requires the package the Store
+  serves to be that one, apart from what the Store's signing adds (`tools/Compare-CertifiedPackage.ps1`: signature,
+  catalog, block map, content types, the manifest's `PhoneIdentity`; every other file identical). On another PC, give the
+  submitted package with `-SubmittedPackage`.
 - `New-GitHubRelease.ps1` reads the downloaded package's own manifest (name, publisher, version against `identity.json`),
   requires the signer to be that publisher, and refuses when the tag already exists on GitHub at another commit (`gh release
   create` would ignore `--target` and attach the release there).

@@ -177,9 +177,9 @@ They must result in explicit and understandable messages.
 
 Silent degradation of security guarantees or expected behaviour is prohibited.
 
-### 4.5. Use of native capabilities
+### 4.5. Use of native features
 
-WinQEMU must favour native QEMU capabilities when they meet the project requirements.
+WinQEMU must favour native QEMU features when they meet the project requirements.
 
 Complementary features remain legitimate when they improve the user experience or address a need not covered by QEMU.
 
@@ -395,7 +395,7 @@ Structuring decisions are documented and validated in accordance with P-ARCH-009
 
 WinQEMU retains WinUI 3 as its primary graphical user interface technology and favours the MVVM pattern.
 
-Any significant technology migration must address a demonstrated need and undergo prior validation.
+Any structuring technology migration must address a demonstrated need and undergo prior validation.
 
 ### 9.2. Separation of responsibilities
 
@@ -567,9 +567,9 @@ The register's P1 to P4 priorities apply according to risks and impacts. Securit
 
 ### 12.4. Bounded technical autonomy
 
-Human contributors and AI agents may initiate internal refactoring in accordance with P-ARCH-004, without prior architectural approval when it does not constitute a structuring decision and its risks are controlled.
+Human contributors and AI agents may initiate internal refactoring in accordance with P-ARCH-004, without prior architectural authorization when it does not constitute a structuring decision and its risks are controlled.
 
-Changes with significant consequences for security, compatibility, data, dependencies or features require a documented proposal and prior approval in accordance with P-ARCH-009.
+Changes with significant consequences for security, compatibility, data, dependencies or features require a documented proposal and prior validation in accordance with P-ARCH-009.
 
 Explicit human authorization to merge and mandatory checks remain required in all cases.
 
@@ -577,7 +577,7 @@ Explicit human authorization to merge and mandatory checks remain required in al
 
 Structuring decisions must be documented in ADRs, presenting the need, options considered, consequences, risks and the chosen decision.
 
-They must be approved before implementation. Their implementation and conformity must be verified according to the project's validation rules.
+They must be validated before implementation. Their implementation and conformity must be verified according to the project's validation rules.
 
 The history of ADRs must be preserved. A superseded decision must remain accessible and reference the decision that replaces it. Confidential decisions follow the applicable security workflow.
 
@@ -591,4 +591,4 @@ These checks are introduced progressively. They complement other validations and
 
 The architecture must be reassessed when warranted by changes in the project, its requirements, risks or constraints.
 
-Any substantial change to this document must be explicitly approved by the maintainer.
+Any substantial change to this document must be explicitly validated by the maintainer.

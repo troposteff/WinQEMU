@@ -271,7 +271,9 @@ divergence (P-SPEC-012).
 
 How changes are validated (automated tests, continuous integration, checks in the application, independent review,
 security fixes, steps before a release) is set out in the [validation strategy](docs/TESTING.md), which applies these
-documents without replacing them. It too describes the expected guarantees, put in place progressively.
+documents without replacing them. It too describes the expected guarantees, put in place progressively. The
+[target architecture](docs/ARCHITECTURE.md) describes how the code is meant to be organised, and is reached the same
+way: progressively, without a rewrite.
 
 To report a vulnerability, do not open a public issue: see [`SECURITY.md`](SECURITY.md). AI agents working on the
 code start from [`AGENTS.md`](AGENTS.md).

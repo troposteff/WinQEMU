@@ -10,9 +10,13 @@ then addressed progressively (preamble of the principles, P-ARCH-003).
 help exploit a weakness.
 
 **Sources.** The entries below come from the assessment of 11 December 2026 (private report, commit `4f9b3a7`) for
-its non-confidential findings, from the review of the founding documents, and, from GAP-028 on, from the comparison of
+its non-confidential findings, from the review of the founding documents, from GAP-028 on, from the comparison of
 the [validation strategy](TESTING.md) with the mechanisms in place (14 December 2026, checked against the repository
-at that date). Where that assessment marked an effect as
+at that date), and, from GAP-040 on, from the comparison of the [target architecture](ARCHITECTURE.md) with the code of
+commit `623f1e1` (14 December 2026; findings checked in the code, behaviours not run unless the entry says so). The
+priorities of GAP-040 to GAP-049 were proposed by the maintainer on 14 December 2026; after an independent review, the
+maintainer kept those of GAP-040 to GAP-043 and GAP-049 and raised GAP-006 and GAP-008 to P2. All remain re-assessable
+once the actual impacts are verified, and an impact the entry calls not demonstrated is not to be read as shown. Where that assessment marked an effect as
 a hypothesis, the entry says so.
 
 **Entries taken from the audit are not re-verified** unless the entry says so, and their priorities, derived from its
@@ -44,9 +48,9 @@ the requirements concerned, then update the entry.
 | [GAP-003](#gap-003) | Saving a machine deletes the other descriptors in its folder | P2 | Open |
 | [GAP-004](#gap-004) | A WebDAV upload destroys the host file before receiving the new one | P2 | Open |
 | [GAP-005](#gap-005) | Some operations act on the machine selected later, not the one they started on | P3 | Open |
-| [GAP-006](#gap-006) | A starting machine is treated as stopped | P3 | Open |
+| [GAP-006](#gap-006) | A starting machine is treated as stopped | P2 | Open |
 | [GAP-007](#gap-007) | Merging a snapshot across several disks is not atomic | P3 | Open |
-| [GAP-008](#gap-008) | A session's state is changed from several threads without synchronization | P3 | Open |
+| [GAP-008](#gap-008) | A session's state is changed from several threads without synchronization | P2 | Open |
 | [GAP-009](#gap-009) | A machine deleted while starting or stopping is not powered off | P3 | Open |
 | [GAP-010](#gap-010) | Settings can stop being saved without telling the user | P3 | Open |
 | [GAP-011](#gap-011) | The command line and the window can act on the same machine at once | P3 | Open |
@@ -78,6 +82,17 @@ the requirements concerned, then update the entry.
 | [GAP-037](#gap-037) | No procedure for a regression found after a release | P4 | Open |
 | [GAP-038](#gap-038) | Reviews and their findings are not recorded systematically | P4 | Open |
 | [GAP-039](#gap-039) | No procedure for intermittent test failures | P4 | Open |
+| [GAP-040](#gap-040) | Persisted formats carry no version and are migrated silently | P2 | Open |
+| [GAP-041](#gap-041) | Library data kept in the package's storage is lost when WinQEMU is uninstalled | P2 | Open |
+| [GAP-042](#gap-042) | The virtual machine lifecycle is not specified and some transitions are inconsistent | P2 | Open |
+| [GAP-043](#gap-043) | A QEMU execution has no identity of its own | P3 | Open |
+| [GAP-044](#gap-044) | Business rules and multi-file operations live in the presentation layer | P3 | Open |
+| [GAP-045](#gap-045) | QEMU capabilities are mostly assumed rather than detected | P3 | Open |
+| [GAP-046](#gap-046) | Several long operations cannot be cancelled and show no progress | P4 | Open |
+| [GAP-047](#gap-047) | Diagnostics have no levels, persistence or correlation | P3 | Open |
+| [GAP-048](#gap-048) | Structural decisions are not recorded as ADRs and no architecture rule is checked automatically | P4 | Open |
+| [GAP-049](#gap-049) | Falling back from DirectSound to SDL sound output is neither logged nor shown | P4 | Open |
+| [GAP-050](#gap-050) | A shared-folder download of a file held open on this PC ends without an error | P4 | Open |
 
 ## Entries
 
@@ -139,7 +154,7 @@ the requirements concerned, then update the entry.
 - **Gap**: while a machine is starting, the interface treats it as stopped: hardware, snapshots, cloning, encryption and
   conversion to a template remain available. The actual consequence has not been demonstrated.
 - **Impact**: an operation meant for a stopped machine may run on one being started.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review: with GAP-042 and GAP-043, one work item that makes the lifecycle reliable, based on the virtual machine specification SPEC-VIRTUAL-MACHINES-001, to be added by its own pull request; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: these operations refused while starting, checked in the interface and by the command line.
 
 ### GAP-007
@@ -157,7 +172,7 @@ the requirements concerned, then update the entry.
 - **Gap**: a VM session's state is written from several threads without synchronization; pause and resume do not take
   the session's lock; disposal releases the lock while unawaited tasks may still wait on it.
 - **Impact**: rare inconsistent states, hard to reproduce.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review: with GAP-042 and GAP-043, one work item that makes the lifecycle reliable, based on the virtual machine specification SPEC-VIRTUAL-MACHINES-001, to be added by its own pull request; re-assessable once the actual impacts are verified). **Status**: Open.
 - **Validation**: review of the session's state handling, with tests of concurrent transitions.
 
 ### GAP-009
@@ -339,7 +354,11 @@ the requirements concerned, then update the entry.
 
 - **Requirements**: P-TEST-009, [TESTING](TESTING.md) §2.3, §2.4, §6.1.
 - **Gap**: no line or branch coverage is measured: the test project has no coverage collector and CI produces no
-  coverage report. The strategy makes the measurement a mandatory CI check (without a threshold).
+  coverage report. The strategy makes the measurement a mandatory CI check (without a threshold). A one-off local
+  measurement (14 December 2026, commit `623f1e1`, `dotnet test --collect "Code Coverage"`, which needs no added
+  package) gives 70% of lines and 60% of branches for `WinQEMU.Core`; the session lifecycle (`VmSession`) is at 38%,
+  and the console window, TAP, Npcap and the clipboard client at 0%. The shell and the command line are not measured
+  (no tests, GAP-026).
 - **Impact**: a drop in coverage, or a critical component left without tests, goes unnoticed.
 - **Priority**: P3. **Status**: Open.
 - **Validation**: CI measures line and branch coverage of the core on every pull request, keeps the report with the
@@ -460,3 +479,155 @@ the requirements concerned, then update the entry.
 - **Impact**: a flaky test could be rerun until green, hiding a real problem.
 - **Priority**: P4. **Status**: Open.
 - **Validation**: the procedure documented with the CI, and intermittent failures recorded when they occur.
+
+### GAP-040
+
+- **Requirements**: P-COMPAT-002, P-COMPAT-003, [ARCHITECTURE](ARCHITECTURE.md) §6.5.
+- **Gap**: neither the `.wqvm` descriptor nor `settings.json` carries a format version. Migrations are implicit: absent
+  fields read as their default, old keys are aliased, and a multicast segment is moved to a virtual network by
+  rewriting descriptors and settings on loading (`VmManager.MoveMulticastSegmentsToNetworks`), without saying so or
+  keeping the original. Nothing keeps fields a version does not know (hypothesis from the serializer's default
+  behaviour, not run: an older WinQEMU, installed from a GitHub release, would rewrite a newer file without them).
+- **Impact**: a return to an older version would drop fields of a newer one, including those that record dependencies
+  between disks (not demonstrated: deduced from the serializer's documented behaviour); a migration cannot be
+  identified, tested or undone as such.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
+- **Validation**: a version in each persisted format, migrations as tested steps that keep the original, and a newer
+  file refused or kept intact by an older version.
+
+### GAP-041
+
+- **Requirements**: P-COMPAT-004, P-COMPAT-007, [ARCHITECTURE](ARCHITECTURE.md) §6.1.
+- **Gap**: the library folder tree, the virtual networks (which the machines' network cards name by identifier) and the
+  location of the library are kept in `settings.json`, in the storage of the MSIX package. Uninstalling WinQEMU, or
+  moving to another package identity other than the one import covered (GitHub to Store), deletes them; the machines
+  themselves and their disks stay. The virtual network configuration and the library organisation are user data
+  (maintainer's decision, 14 December 2026).
+- **Impact**: after a reinstallation, the library has to be found again, its folders are lost and network cards point
+  to networks that no longer exist (deduced from where these data are stored, which the package's removal deletes; not
+  checked by an uninstallation).
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
+- **Validation**: as [ARCHITECTURE](ARCHITECTURE.md) §6.1 sets the scope (maintainer's decision, 14 December 2026):
+  the library organisation, the virtual networks and the operating policies survive an uninstallation and
+  reinstallation, either kept directly or through a reliable backup and restore mechanism; user preferences can be
+  exported and restored; rebuildable caches and temporary files are excluded. Checked on an installed package.
+
+### GAP-042
+
+- **Requirements**: P-DATA-003, P-DATA-006, [ARCHITECTURE](ARCHITECTURE.md) §5.2, §5.4.
+- **Gap**: the session states (`VmState`) have no specified transition table, and some transitions do not depend on the
+  current state: a `SHUTDOWN` event from QEMU sets "stopping" even while starting; a QEMU process that ends with an
+  error while paused or stopping is shown as stopped, without the error; the loss of the QMP connection while QEMU still
+  runs is not noticed (`QmpClient.Disconnected` has no subscriber: the machine would stay "running" with every command
+  failing, as read in the code, not run);
+  "error" counts as stopped for starting but not for cloning or export. Related to GAP-006 and GAP-008, which cover the
+  starting state and thread safety.
+- **Impact**: the state shown can be wrong, a crash can go unreported, and the operations allowed depend on which
+  check the caller uses.
+- **Priority**: P2 (maintainer's decision, 14 December 2026, after an independent review; re-assessable once the actual impacts are verified). **Status**: Open.
+- **Validation**: the states and transitions specified (SPEC-VIRTUAL-MACHINES-001, to be added), one place that applies
+  them, and tests of each transition, including events received in an unexpected state.
+
+### GAP-043
+
+- **Requirements**: P-DATA-004, [ARCHITECTURE](ARCHITECTURE.md) §5.5, §7.6.
+- **Gap**: one session object serves every QEMU process of a machine (QEMU is relaunched when the guest restarts).
+  The shell tells executions apart by the guest agent's port or the process number, and background tasks
+  (shared-folder serving, boot key) stop on the machine's state rather than on the end of their execution.
+- **Impact**: work started for one execution could act on the next one. Not demonstrated.
+- **Priority**: P3 (maintainer's decision, 14 December 2026, after an independent review, in particular as a prerequisite of the lifecycle work; re-assessable once the actual impacts are verified). **Status**: Open.
+- **Validation**: an identifier per execution, carried by the tasks and events that belong to it, and a test in which
+  QEMU is relaunched while such a task runs.
+
+### GAP-044
+
+- **Requirements**: P-ARCH-002, P-ARCH-010, [ARCHITECTURE](ARCHITECTURE.md) §2.3, §5.1, §9.2.
+- **Gap**: rules and operations that belong to the application layer are in the view-models or the window's
+  code-behind: starting a machine (template refusal, double-start guard, refusal while everything stops, password,
+  interrupted installation, automatic snapshot: `MainViewModel.StartMachineAsync`), the end of an unattended
+  installation and its answer files, disk conversion and overlay merge (`VmHardwareViewModel.ConvertDiskAsync`,
+  `CommitOverlayAsync`), encryption and shutting everything down on closing (`MainWindow`). The command line reaches
+  them through `MainViewModel.RunCommandAsync`. A narrower case of GAP-027.
+- **Impact**: these rules cannot be tested without the interface (GAP-026), and a path that bypasses the view-model
+  (relaunch after a guest restart) skips some of them.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: each rule in an application service shared by the window and the command line, with core tests;
+  moved one at a time (P-ARCH-007).
+
+### GAP-045
+
+- **Requirements**: P-COMPAT-008, P-UX-006, [ARCHITECTURE](ARCHITECTURE.md) §4.3, §4.4.
+- **Gap**: detection runs QEMU (`--version`), lists its accelerators and finds the firmware files; machine types and
+  processor models are probed only by the hardware editor. The other options WinQEMU relies on (actions on reset,
+  clipboard and stream back-ends, USB passthrough, audio back-ends) are assumed. A missing one is known only when QEMU
+  exits, from its last line; some fallbacks are written only to the machine's log.
+- **Impact**: a QEMU build without one of these features fails late, with a message the user may not understand.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: the capabilities a machine needs are checked before it starts, and a missing one is refused with an
+  explanation, tested with a QEMU that lacks it.
+
+### GAP-046
+
+- **Requirements**: P-UX-006, [ARCHITECTURE](ARCHITECTURE.md) §7.4, §7.5.
+- **Gap**: cloning, export, import, typing and file copies can be cancelled and show progress; starting a machine
+  (which repairs disk chains and opens encrypted images under the session's lock), snapshots, compaction and encryption
+  cannot be cancelled, and snapshots show no progress. Powering off a machine waits for the end of its start.
+- **Impact**: a long operation can only be waited for.
+- **Priority**: P4 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: these operations cancellable at safe points, with their progress, and a test that cancels each one
+  without loss.
+
+### GAP-047
+
+- **Requirements**: P-DATA-006, [ARCHITECTURE](ARCHITECTURE.md) §11.1 to §11.6.
+- **Gap**: a machine's log is free text in memory (2,000 lines, time without date), lost when WinQEMU closes; there are
+  no levels, components or operation identifiers; `crash.log` is deleted as a whole beyond 512 KiB rather than rotated;
+  the failure of a QMP event handler is written only to the debugger output.
+- **Impact**: an incident cannot be investigated after the fact, nor followed across components.
+- **Priority**: P3 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: a specified log format with levels, persisted with a size limit and a rotation, and the diagnostic
+  report built from it.
+
+### GAP-048
+
+- **Requirements**: P-SPEC-009, P-DEV-008, [ARCHITECTURE](ARCHITECTURE.md) §12.5, §12.6.
+- **Gap**: `docs/adr/` holds only its template; the structural decisions taken so far (console, keyboard by QMP,
+  clipboard channel, private channels, shared folders, bundled driver) are recorded in `CLAUDE.md`. Apart from the text
+  checks (`TextTests`) and test hygiene (`TestHygieneTests`), no architecture rule (dependencies between projects or
+  layers) is checked automatically.
+- **Impact**: a decision can be undone without anyone seeing what it rested on, and a dependency between layers can
+  creep in unnoticed.
+- **Priority**: P4 (proposed by the maintainer, 14 December 2026; to be confirmed from actual impacts and evidence). **Status**: Open.
+- **Validation**: the structural decisions written progressively as **retroactive ADRs** (P-ARCH-012), marked as such,
+  each keeping apart the historical facts, the justifications actually known, the missing information and the current
+  assessment, without inventing a justification or attributing a validation that did not take place (maintainer's
+  decision, 14 December 2026); and the architecture rules the maintainer chooses checked by tests run in CI.
+
+### GAP-049
+
+- **Requirements**: P-UX-006, [ARCHITECTURE](ARCHITECTURE.md) §4.4, §11.4.
+- **Gap**: when Windows refuses sound capture to WinQEMU, a machine with sound uses QEMU's SDL output instead of
+  DirectSound (`QemuArgumentBuilder`, `HostAudio.CanCapture`), so that QEMU does not exit. The choice is made silently:
+  nothing is written to the machine's log and the user is not told. SDL keeps an audio session open from the start,
+  where DirectSound opens one only when the guest first plays. The maintainer decided (14 December 2026) that this
+  fallback is acceptable if it keeps the expected behaviour and the security guarantees, and that it must be logged
+  and reported to the user without blocking; no prior confirmation is needed.
+- **Impact**: a user who sees WinQEMU's audio session open while the guest is silent, or hears a difference, has no
+  way of knowing why.
+- **Priority**: P4 (maintainer's decision, 14 December 2026). **Status**: Open.
+- **Validation**: the fallback written to the machine's log and shown in a non-blocking notice, checked on a PC where
+  capture is refused; the expected behaviour and security guarantees of the SDL output reviewed.
+
+### GAP-050
+
+- **Requirements**: P-DATA-006, P-UX-006.
+- **Gap**: for a Windows guest, a download from a shared folder (WebDAV `GET`) of a file that a program on this PC holds
+  open without sharing writes the success status and the length, then fails to open the file: the connection is closed
+  part-way, without an HTTP error, and nothing is written to the machine's log (`WebDavServer.WriteResponseAsync`
+  opens the file after the response headers are sent). Uploading or deleting such a file is answered with an error.
+  Found on 14 December 2026 and reproduced with the server alone,
+  outside a guest; checked not to be a security matter: only the guest's own request is affected.
+- **Impact**: the copy fails in the guest with an unclear message, and the cause is not visible on this PC.
+- **Priority**: P4 (proposed). **Status**: Open.
+- **Validation**: a server test in which the file is held open: an HTTP error status before any content, and a line
+  in the machine's log.

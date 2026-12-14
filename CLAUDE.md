@@ -15,6 +15,7 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
 | [`docs/PRINCIPLES.fr.md`](docs/PRINCIPLES.fr.md) ([EN](docs/PRINCIPLES.md)) | 105 principes identifiés (`P-DATA-…`, `P-SEC-…`, `P-UX-…`, `P-COMPAT-…`, `P-TEST-…`, `P-ARCH-…`, `P-DEV-…`, `P-SPEC-…`, `P-AI-…`, `P-GOV-…`). |
 | [`docs/THREAT-MODEL.fr.md`](docs/THREAT-MODEL.fr.md) ([EN](docs/THREAT-MODEL.md)) | Frontières de confiance, actifs, menaces `TM-01` à `TM-09`, limites de responsabilité. |
 | [`docs/specs/`](docs/specs/), [`docs/adr/`](docs/adr/) | Spécifications par domaine et décisions d'architecture, à partir de leurs modèles (`TEMPLATE.md`). |
+| [`docs/ARCHITECTURE.fr.md`](docs/ARCHITECTURE.fr.md) ([EN](docs/ARCHITECTURE.md)) | Architecture cible : monolithe modulaire en quatre couches logiques, intégration de QEMU, cycle de vie, persistance, concurrence, sécurité, interface, dépendances, diagnostic, dette technique. Ne décrit pas l'existant : ce fichier reste la référence de l'implémentation et de ses pièges. Complémentaire de TESTING, aucun des deux ne prévaut : une contradiction se soumet au mainteneur. |
 | [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) | Stratégie de validation : niveaux, tests, environnements, campagnes manuelles, revue indépendante, CI, correctifs de sécurité, étapes avant publication. Document transversal d'application des principes : ses règles valent pour les spécifications, les ADR et l'implémentation ; subordonné aux documents fondateurs, il n'ajoute aucun niveau à la hiérarchie. |
 | [`docs/GAP-REGISTER.md`](docs/GAP-REGISTER.md), [`SECURITY.md`](SECURITY.md) | Écarts connus non confidentiels ; signalement confidentiel des vulnérabilités. |
 
@@ -24,8 +25,8 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
   (niveau 6), et, faute d'ADR à ce jour, les décisions d'architecture prises avec l'utilisateur (section Décisions
   d'architecture et décisions dispersées dans les sections). En cas de conflit avec un niveau supérieur, c'est ce niveau
   qui s'applique, et le conflit se signale.
-- **Migration progressive** : cette connaissance doit gagner `docs/ARCHITECTURE.md`, `docs/development.md`, des ADR
-  et des spécifications, et pour la validation les emplacements que fixe `docs/TESTING.md` (scénarios manuels, matrice
+- **Migration progressive** : cette connaissance doit gagner `docs/development.md`, des ADR et des spécifications, dans
+  le cadre de l'architecture cible (`docs/ARCHITECTURE.fr.md`, qui fixe la cible et non l'existant), et pour la validation les emplacements que fixe `docs/TESTING.md` (scénarios manuels, matrice
   de compatibilité), rédigés avec le mainteneur. Rien n'est retiré d'ici avant que sa
   nouvelle place existe et le reprenne. **Ce fichier garde son nom et sa place** : les tests trouvent la racine du dépôt
   en le cherchant (`TextTests`, `TestHygieneTests`).
@@ -42,7 +43,7 @@ en attente du mainteneur. Ce qu'il dit s'applique ici tel quel ; ce fichier n'y 
 | `WinQEMU.Cli` | La commande `winqemu` (programme console du paquet) : transmet chaque commande à WinQEMU (voir Ligne de commande). |
 | `WinQEMU.Core.Tests` | Tests xUnit du cœur. Il n'y a pas de tests du shell. |
 | `tools/Generate-Logo.ps1` | Régénère les 64 PNG et l'ICO du logo depuis sa géométrie (voir plus bas). |
-| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), stratégie de validation (`TESTING`), spécifications, ADR, registre des écarts, distribution, captures. |
+| `docs/` | Documents fondateurs (vision, principes, modèle de menace ; français et anglais), architecture cible (`ARCHITECTURE`), stratégie de validation (`TESTING`), spécifications, ADR, registre des écarts, distribution, captures. |
 
 Une VM = un dossier sous la bibliothèque (`C:\qemu` par défaut) contenant son descripteur `<nom>.wqvm`
 (JSON), ses disques et sa NVRAM UEFI (`firmware-vars.fd`). Les réglages de l'application

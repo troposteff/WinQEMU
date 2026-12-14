@@ -77,7 +77,7 @@ the requirements concerned, then update the entry.
 | [GAP-032](#gap-032) | Validation results are only partly traceable | P3 | Open |
 | [GAP-033](#gap-033) | No manual test scenarios | P3 | Open |
 | [GAP-034](#gap-034) | No compatibility matrix or environment classification | P4 | Open |
-| [GAP-035](#gap-035) | The release tooling cannot submit to the Store with deferred manual publication | P3 | Open |
+| [GAP-035](#gap-035) | The release tooling cannot submit to the Store with deferred manual publication | P2 | In progress |
 | [GAP-036](#gap-036) | The match between a certified package and the published sources is not demonstrated | P3 | Open |
 | [GAP-037](#gap-037) | No procedure for a regression found after a release | P4 | Open |
 | [GAP-038](#gap-038) | Reviews and their findings are not recorded systematically | P4 | Open |
@@ -437,7 +437,10 @@ the requirements concerned, then update the entry.
   deferred manual publication; the delay between a manual publication and the version's actual availability has not
   been measured.
 - **Impact**: the confidential release path of the strategy cannot be followed as written yet.
-- **Priority**: P3. **Status**: Open.
+- **Priority**: P2 (raised from P3 by the maintainer on 14 December 2026, for conformity with [TESTING](TESTING.md)
+  §8.3 and a more reliable release process). **Status**: In progress.
+- **Pull request**: (number added when opened). `Publish-Store.ps1 -PublishMode Manual` sets the mode on the draft,
+  reads it back from the Store and shows it before submitting. Not yet used for a real submission.
 - **Validation**: a submission made with deferred manual publication, certified, then published by hand, with the
   delay until availability measured.
 

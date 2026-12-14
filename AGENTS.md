@@ -24,6 +24,15 @@ needs an explicit decision of the maintainer (P-AI-011) and is carried over to b
 The three documents stay at version 1.0 until their first integration into `main`; the changes made before that are
 preparatory revisions (maintainer's decision, 13 December 2026).
 
+**Validation strategy**: [`docs/TESTING.fr.md`](docs/TESTING.fr.md) ([EN](docs/TESTING.md)) says how the project
+validates its changes: validation levels, automated tests, environments, manual campaigns, independent review,
+continuous integration, security fixes and the steps before a release. It is a cross-cutting document that applies the
+fundamental principles: its validation rules apply to specifications, architecture decisions and the implementation
+alike, and it stays subordinate to the founding documents (maintainer's decision, 14 December 2026). It adds no level
+to the hierarchy below, which is unchanged; in case of conflict with a founding document, the founding document
+prevails. It describes the expected guarantees, implemented progressively: what is not in place yet is tracked in the
+gap register.
+
 ## 2. Hierarchy (P-SPEC-002)
 
 In decreasing order of priority:
@@ -105,6 +114,9 @@ decides (P-AI-011). A past decision is not, in itself, sufficient justification 
 
 - For what the tests cannot reach, the project's practice is to check the behaviour in the running application, on a
   real guest, and to say how.
+- Results follow [`docs/TESTING.md`](docs/TESTING.md): what was verified, partly verified or not verified (§1.5);
+  automated tests, checks in the application by an agent and checks by a person kept apart (§4.4); each result tied to
+  the exact commit, the environment and the versions used (§4.3, §6.6).
 
 ## 6. Pull requests
 
@@ -115,7 +127,8 @@ decides (P-AI-011). A past decision is not, in itself, sufficient justification 
   `GAP-…`).
 - **Review** (P-DEV-006): every change is reviewed in a way suited to its complexity and criticality. For sensitive
   changes (security, data integrity, persistence of virtual machines…), a review independent of the author, by a person
-  or another agent, should be favoured; it does not replace the final human validation.
+  or another agent, should be favoured; it does not replace the final human validation. Review levels and the
+  classification of findings: [`docs/TESTING.md`](docs/TESTING.md) §5.
 - The mandatory continuous integration checks must pass before merging (P-DEV-004); branch protection and CI are never
   disabled or bypassed to get a change in (P-DEV-010). Project convention: the branch must be up to date with `main`.
 - **Merging is validated by the maintainer** (P-DEV-003, P-AI-011). An agent never decides on its own to merge its own pull
@@ -155,6 +168,7 @@ The project's technical knowledge is being moved, progressively, out of agent-sp
 | Where | What |
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) (French) | The current reference of technical knowledge: architecture decisions taken with the maintainer, the pitfalls met (WHPX, QEMU on Windows, WinUI 3, guest agents) with the symptom that revealed each, and what was checked and how. Organized by feature. |
+| [`docs/TESTING.md`](docs/TESTING.md) ([FR](docs/TESTING.fr.md)) | Validation strategy: tests, CI, reviews, release steps |
 | [`docs/distribution.md`](docs/distribution.md) | Packaging, signing, Store, releases |
 | [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) | Features, building, testing, contributing |
 | [`docs/GAP-REGISTER.md`](docs/GAP-REGISTER.md) | Known non-confidential gaps |
@@ -162,7 +176,8 @@ The project's technical knowledge is being moved, progressively, out of agent-sp
 
 Before changing code that looks odd, search `CLAUDE.md` for the class or feature name: it usually explains the bug the
 odd part avoids. Planned destinations for this knowledge, to be written with the maintainer: `docs/ARCHITECTURE.md`,
-`docs/TESTING.md`, `docs/development.md`, ADRs and specifications. Knowledge is moved only once its new home is
+`docs/development.md`, ADRs and specifications; validation knowledge (manual scenarios, compatibility matrix) goes where
+[`docs/TESTING.md`](docs/TESTING.md) puts it. Knowledge is moved only once its new home is
 confirmed; nothing is deleted before that.
 
 `CLAUDE.md` keeps its name and place at the repository root: the tests find the root by looking for it.
@@ -173,7 +188,7 @@ Decisions the maintainer has not taken yet. Do not settle them; raise them when 
 
 - Some behaviours recorded in the technical notes are to be weighed against the threat model; the maintainer has the
   list.
-- Release order: the Store submission comes before the release check of the version tag (GAP-013).
-- How a confidential security fix goes through the release process and the branch protection of `main` (pull request
-  and CI required on an up-to-date branch), whose documented steps push the version's commit before the Store
-  submission (see `SECURITY.md`).
+- Release order and the path of a confidential security fix: the principle is now set by
+  [`docs/TESTING.md`](docs/TESTING.md) §8.2 and §8.3 (validated by the maintainer on 14 December 2026). Their
+  operational feasibility and the changes to the release scripts are still to be checked before use (§8.3; GAP-013,
+  GAP-035, GAP-036); until then, the maintainer decides case by case.

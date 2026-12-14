@@ -17,6 +17,12 @@ the code (P-SPEC-002):
 - [Threat model](docs/THREAT-MODEL.md) ([français](docs/THREAT-MODEL.fr.md)): trust boundaries, assets, threats
   (`TM-01` to `TM-09`) and the limits of what WinQEMU guarantees.
 
+How a contribution is validated is set out in the [validation strategy](docs/TESTING.md)
+([français](docs/TESTING.fr.md)), a cross-cutting document that applies these principles to specifications,
+architecture decisions and code alike, and stays subordinate to them: validation proportionate to
+the change (§1.3), mandatory checks that are never bypassed (§1.4), results that say what was and was not verified
+(§1.5), and reviews (§5).
+
 They describe what the project aims for, not the state of the current code: a gap you find is worth reporting, and
 the known ones are in the [gap register](docs/GAP-REGISTER.md). They were written in French, which prevails in case
 of divergence; a change to them is made in both languages at once (P-SPEC-012). You can contribute in English or in
@@ -75,7 +81,9 @@ Add-AppxPackage -Register WinQEMU\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x
 - **Code, comments and the machine log preferably in English** (P-SPEC-012; not a condition for accepting a
   contribution). Comments explain *why*, and name the symptom when a choice comes
   from a bug ("the shell then shows it as paused"). That detail is what keeps a fix from being undone later.
-- **Check it in the app.** For anything the tests cannot reach, say in the pull request what you tried, on which guest.
+- **Check it in the app.** For anything the tests cannot reach, say in the pull request what you tried, on which guest
+  and Windows, with which QEMU, and on which commit; keep apart what you checked yourself and what an AI agent checked
+  ([validation strategy](docs/TESTING.md) §4.3, §4.4).
 
 ## Why things are the way they are
 

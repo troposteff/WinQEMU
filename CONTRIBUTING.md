@@ -23,6 +23,11 @@ architecture decisions and code alike, and stays subordinate to them: validation
 the change (§1.3), mandatory checks that are never bypassed (§1.4), results that say what was and was not verified
 (§1.5), and reviews (§5).
 
+The [target architecture](docs/ARCHITECTURE.md) ([français](docs/ARCHITECTURE.fr.md)) says where the code is going:
+business rules out of the interface, QEMU behind a dedicated integration layer, one lifecycle shared by the window and
+the command line, and progressive, reversible refactorings rather than rewrites (§12). It describes the target, not the
+current code: a change does not have to reach it in one go, but should not move away from it.
+
 They describe what the project aims for, not the state of the current code: a gap you find is worth reporting, and
 the known ones are in the [gap register](docs/GAP-REGISTER.md). They were written in French, which prevails in case
 of divergence; a change to them is made in both languages at once (P-SPEC-012). You can contribute in English or in

@@ -33,6 +33,14 @@ to the hierarchy below, which is unchanged; in case of conflict with a founding 
 prevails. It describes the expected guarantees, implemented progressively: what is not in place yet is tracked in the
 gap register.
 
+**Target architecture**: [`docs/ARCHITECTURE.fr.md`](docs/ARCHITECTURE.fr.md) ([EN](docs/ARCHITECTURE.md)) defines the
+architecture WinQEMU moves towards: a modular monolith in four logical layers (presentation, application services,
+domain core, technical infrastructure), the integration of QEMU, the virtual machine lifecycle, persistence,
+concurrency, security, the interface, dependencies, diagnostics and the handling of technical debt. It applies the
+founding documents, consistently with the validation strategy, and does not change the hierarchy below; specifications
+and ADRs refine behaviours and technical decisions within its framework. It does not certify the current software:
+gaps are addressed progressively (§12), by targeted and reversible refactorings, never by a rewrite.
+
 ## 2. Hierarchy (P-SPEC-002)
 
 In decreasing order of priority:
@@ -66,7 +74,8 @@ implementation, and the documents above override them.
 - **Technical autonomy** (P-ARCH-004): agents may take the initiative of technical refactorings that improve quality,
   maintainability, security or testability, within the specifications, the principles and the validation process.
   Significant refactorings are preceded by an analysis of impacts and regression risks, with the tests run before and
-  after (P-ARCH-006); progressive, targeted and reversible changes are favoured (P-ARCH-007).
+  after (P-ARCH-006); progressive, targeted and reversible changes are favoured (P-ARCH-007). Architectural changes
+  move the code towards [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), within its §12.
 - **Structural architectural decisions** (P-ARCH-009): a change with significant consequences for security,
   compatibility, data, dependencies or features needs a documented proposal, validated by the maintainer beforehand,
   explained in terms the maintainer can follow. Significant decisions are recorded as ADRs (P-SPEC-009), from
@@ -168,6 +177,7 @@ The project's technical knowledge is being moved, progressively, out of agent-sp
 | Where | What |
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) (French) | The current reference of technical knowledge: architecture decisions taken with the maintainer, the pitfalls met (WHPX, QEMU on Windows, WinUI 3, guest agents) with the symptom that revealed each, and what was checked and how. Organized by feature. |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([FR](docs/ARCHITECTURE.fr.md)) | Target architecture: layers, domains, QEMU integration, lifecycle, persistence, concurrency, security, interface, diagnostics |
 | [`docs/TESTING.md`](docs/TESTING.md) ([FR](docs/TESTING.fr.md)) | Validation strategy: tests, CI, reviews, release steps |
 | [`docs/distribution.md`](docs/distribution.md) | Packaging, signing, Store, releases |
 | [`README.md`](README.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) | Features, building, testing, contributing |
@@ -175,8 +185,9 @@ The project's technical knowledge is being moved, progressively, out of agent-sp
 | Code comments | Why a choice was made, often naming the bug it avoids |
 
 Before changing code that looks odd, search `CLAUDE.md` for the class or feature name: it usually explains the bug the
-odd part avoids. Planned destinations for this knowledge, to be written with the maintainer: `docs/ARCHITECTURE.md`,
-`docs/development.md`, ADRs and specifications; validation knowledge (manual scenarios, compatibility matrix) goes where
+odd part avoids. Planned destinations for this knowledge, to be written with the maintainer: `docs/development.md`,
+ADRs and specifications, within the target set by [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (which defines the
+target, not the current implementation or its pitfalls); validation knowledge (manual scenarios, compatibility matrix) goes where
 [`docs/TESTING.md`](docs/TESTING.md) puts it. Knowledge is moved only once its new home is
 confirmed; nothing is deleted before that.
 

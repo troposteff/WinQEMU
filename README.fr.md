@@ -275,7 +275,8 @@ divergence, la version française fait foi (P-SPEC-012).
 La façon dont les modifications sont validées (tests automatisés, intégration continue, essais dans l'application,
 revue indépendante, correctifs de sécurité, étapes avant une publication) est fixée par la
 [stratégie de validation](docs/TESTING.fr.md), qui applique ces documents sans les remplacer. Elle aussi décrit les
-garanties attendues, mises en place progressivement.
+garanties attendues, mises en place progressivement. L'[architecture cible](docs/ARCHITECTURE.fr.md) décrit
+l'organisation visée du code, atteinte de la même façon : progressivement, sans réécriture.
 
 Pour signaler une vulnérabilité, n'ouvrez pas de ticket public : voir [`SECURITY.md`](SECURITY.md). Les agents d'IA
 qui travaillent sur le code partent de [`AGENTS.md`](AGENTS.md).

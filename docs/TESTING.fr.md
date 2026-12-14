@@ -1,7 +1,7 @@
 # WinQEMU — Stratégie de validation
 
 - **Version :** 1.0
-- **Statut :** Validé par le mainteneur ; version initiale à intégrer au dépôt.
+- **Statut :** Validé par le mainteneur.
 - **Langue de référence :** français — [English version](TESTING.md).
 - **Références :** [Vision](VISION.fr.md), [Principes fondamentaux](PRINCIPLES.fr.md), [Modèle de menace](THREAT-MODEL.fr.md), [politique de sécurité](../SECURITY.md).
 

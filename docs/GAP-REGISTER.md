@@ -92,6 +92,7 @@ the requirements concerned, then update the entry.
 | [GAP-047](#gap-047) | Diagnostics have no levels, persistence or correlation | P3 | Open |
 | [GAP-048](#gap-048) | Structural decisions are not recorded as ADRs and no architecture rule is checked automatically | P4 | Open |
 | [GAP-049](#gap-049) | Falling back from DirectSound to SDL sound output is neither logged nor shown | P4 | Open |
+| [GAP-050](#gap-050) | A shared-folder download of a file held open on this PC ends without an error | P4 | Open |
 
 ## Entries
 
@@ -616,3 +617,17 @@ the requirements concerned, then update the entry.
 - **Priority**: P4 (maintainer's decision, 14 December 2026). **Status**: Open.
 - **Validation**: the fallback written to the machine's log and shown in a non-blocking notice, checked on a PC where
   capture is refused; the expected behaviour and security guarantees of the SDL output reviewed.
+
+### GAP-050
+
+- **Requirements**: P-DATA-006, P-UX-006.
+- **Gap**: for a Windows guest, a download from a shared folder (WebDAV `GET`) of a file that a program on this PC holds
+  open without sharing writes the success status and the length, then fails to open the file: the connection is closed
+  part-way, without an HTTP error, and nothing is written to the machine's log (`WebDavServer.WriteResponseAsync`
+  opens the file after the response headers are sent). Uploading or deleting such a file is answered with an error.
+  Found on 14 December 2026 and reproduced with the server alone,
+  outside a guest; checked not to be a security matter: only the guest's own request is affected.
+- **Impact**: the copy fails in the guest with an unclear message, and the cause is not visible on this PC.
+- **Priority**: P4 (proposed). **Status**: Open.
+- **Validation**: a server test in which the file is held open: an HTTP error status before any content, and a line
+  in the machine's log.

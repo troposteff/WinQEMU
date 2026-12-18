@@ -450,7 +450,7 @@ the requirements concerned, then update the entry.
 - **Impact**: for a fix prepared privately, the published sources could not be shown to match the certified package.
 - **Priority**: P2 (raised from P3 by the maintainer on 14 December 2026, for conformity with [TESTING](TESTING.md)
   §8.3 and §8.4 and a more reliable release process). **Status**: In progress.
-- **Pull request**: (number added when opened). The proof has five parts, of which the comparison of Git trees is one:
+- **Pull request**: [#31](https://github.com/troposteff/WinQEMU/pull/31). The proof has five parts, of which the comparison of Git trees is one:
   - *Sources*: `tools/Assert-PackageSources.ps1` compares, file by file (mode and content), the application sources of
     the built commit with those of the published one; `New-GitHubRelease.ps1` runs it. Checked on real and constructed
     commits (same tree under another identifier, documentation-only change: accepted; one byte or one file mode changed

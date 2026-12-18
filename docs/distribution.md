@@ -254,6 +254,12 @@ nothing is pending and that the version is higher than the Store's, builds the p
 (`msstore publish --noCommit`), sets the release notes, description and features from the listings, marks the previous
 package for removal, shows the draft, and sends it to certification only on "yes". `-RolloutPercentage` for a gradual rollout, `-Wait` to follow certification.
 
+- **Publication mode** (`-PublishMode`, GAP-035): set on every draft, never carried over from the previous submission,
+  read back from the Store and shown before "yes". `Immediate` (default) publishes as soon as the version is certified.
+  `Manual` is the deferred manual publication of [validation strategy](TESTING.md) §8.3: the certified version waits
+  until it is published by hand in Partner Center, and the script refuses `-Wait` with it. Not yet used for a real
+  submission: the delay between the manual publication and the version's availability is still to be measured.
+
 - **The Microsoft Store Developer CLI** (`winget install "Microsoft Store Developer CLI"`, preview) signs in as an Entra
   application of the author's tenant, created in Partner Center (Account settings, User management, Microsoft Entra
   applications), role Developer. Configured once with `msstore reconfigure --tenantId … --sellerId … --clientId …

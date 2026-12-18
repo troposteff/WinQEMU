@@ -18,6 +18,10 @@
          certification) and asks; only "yes" sends it to certification (msstore submission publish). Otherwise the draft
          stays in Partner Center, to finish there or delete (msstore submission delete 9NTWD738Z396).
 
+    The publication mode is always set on the draft (-PublishMode), never carried over from the previous submission:
+    Immediate publishes as soon as the Store has certified the version; Manual (deferred manual publication,
+    docs/TESTING.md §8.3) leaves the certified version waiting until it is published by hand in Partner Center.
+
     Once certified and published, tools/New-GitHubRelease.ps1 makes the GitHub release (docs/distribution.md, Releasing
     a version).
 
@@ -28,6 +32,8 @@
     pwsh ./tools/Publish-Store.ps1
 .EXAMPLE
     pwsh ./tools/Publish-Store.ps1 -SkipBuild -RolloutPercentage 20
+.EXAMPLE
+    pwsh ./tools/Publish-Store.ps1 -PublishMode Manual
 #>
 param(
     # Uses the package already in artifacts\store\v<version>\ rather than building it again.
@@ -41,7 +47,9 @@ param(
     # Takes up a draft that already holds this version's package (a run stopped after the upload) without uploading again.
     # Only on request: a package rebuilt since (a fix without a new version) would otherwise be left out, the old one
     # submitted.
-    [switch]$Resume
+    [switch]$Resume,
+    # Immediate: published once certified. Manual: certified, then published only by hand in Partner Center.
+    [ValidateSet('Immediate', 'Manual')][string]$PublishMode = 'Immediate'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,6 +57,8 @@ $productId = '9NTWD738Z396'
 $root = Split-Path $PSScriptRoot -Parent
 $info = & (Join-Path $PSScriptRoot 'Get-WinQemuVersion.ps1') -Root $root
 
+# msstore's poll follows a submission until it is published: a Manual one waits for a person, not for the Store.
+if ($Wait -and $PublishMode -eq 'Manual') { throw '-Wait follows a submission until it is published: not with -PublishMode Manual.' }
 if (-not (Get-Command msstore -ErrorAction SilentlyContinue)) {
     throw 'msstore is not installed: winget install "Microsoft Store Developer CLI", then msstore reconfigure (docs/distribution.md).'
 }
@@ -172,6 +182,9 @@ foreach ($lang in $listings.Keys) {
     foreach ($feature in $listings[$lang].Features) { $features.Add([System.Text.Json.Nodes.JsonValue]::Create([string]$feature)) }
     $listing['Features'] = $features
 }
+# Set every time: a draft carries over the previous submission's mode, which may be another one than intended.
+$draft['TargetPublishMode'] = $PublishMode
+$draft['TargetPublishDate'] = $null
 # By file name: the package just uploaded is "PendingUpload", without a version until the Store has processed it.
 foreach ($package in $draft['ApplicationPackages'].AsArray()) {
     if ([string]$package['FileName'] -ne $msixName) { $package['FileStatus'] = 'PendingDelete' }
@@ -194,6 +207,16 @@ foreach ($package in $draft['ApplicationPackages'].AsArray()) {
 }
 $rollout = $draft['PackageDeliveryOptions']?['PackageRollout']
 if ($rollout -and $rollout['IsPackageRollout'].GetValue[bool]()) { "Rollout: $($rollout['PackageRolloutPercentage']) %" }
+# Read back from the Store, not taken from the request: a mode the Store did not keep must not be submitted.
+$mode = [string]$draft['TargetPublishMode']
+if ($mode -ne $PublishMode) {
+    throw "The draft's publication mode is '$mode', not '$PublishMode': check Submission options in Partner Center, or delete the draft (msstore submission delete $productId)."
+}
+if ($PublishMode -eq 'Manual') {
+    'Publication: Manual (once certified, the version waits until you publish it in Partner Center)'
+} else {
+    'Publication: Immediate (published as soon as it is certified)'
+}
 foreach ($lang in $listings.Keys) {
     $listing = $draft['Listings'][$lang]['BaseListing']
     ''
@@ -221,5 +244,9 @@ if ($Wait) {
     Invoke-Msstore submission poll $productId | Out-Host
 } else {
     "Submitted. Partner Center sends an email once certified; meanwhile: msstore submission status $productId"
+}
+if ($PublishMode -eq 'Manual') {
+    'Once certified, the version is not published: publish it by hand in Partner Center (the submission, "Publish now")'
+    'when its release is authorised, then check that the Store actually serves it before the GitHub release.'
 }
 'Once the Store serves this version, the GitHub release: pwsh ./tools/New-GitHubRelease.ps1'

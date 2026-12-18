@@ -93,6 +93,7 @@ the requirements concerned, then update the entry.
 | [GAP-048](#gap-048) | Structural decisions are not recorded as ADRs and no architecture rule is checked automatically | P4 | Open |
 | [GAP-049](#gap-049) | Falling back from DirectSound to SDL sound output is neither logged nor shown | P4 | Open |
 | [GAP-050](#gap-050) | A shared-folder download of a file held open on this PC ends without an error | P4 | Open |
+| [GAP-051](#gap-051) | Virtual networks need QEMU 9.2, and no minimum QEMU version is declared | P3 | Open |
 
 ## Entries
 
@@ -631,3 +632,18 @@ the requirements concerned, then update the entry.
 - **Priority**: P4 (proposed). **Status**: Open.
 - **Validation**: a server test in which the file is held open: an HTTP error status before any content, and a line
   in the machine's log.
+
+### GAP-051
+
+- **Requirements**: P-COMPAT-008, P-UX-006, [ARCHITECTURE](ARCHITECTURE.md) §4 (QEMU integration).
+- **Gap**: a network card connected to a virtual network is given QEMU's `stream` network backend with
+  `reconnect-ms` (`QemuArgumentBuilder`), an option that appeared in QEMU 9.2. WinQEMU declares no minimum QEMU
+  version, neither in its documentation nor at detection, and does not say which features need a recent QEMU. With
+  an older QEMU, a machine with a card on a virtual network does not start, and the only message is QEMU's own. The
+  reference version is QEMU 11.1, the one the CI uses.
+- **Impact**: a user with an older QEMU learns of the requirement only from a failed start, without being told which
+  version is needed or that connecting the card to NAT would let the machine start.
+- **Priority**: P3 (proposed). **Status**: Open.
+- **Validation**: the minimum QEMU version of each feature documented (9.2 for virtual networks); the requirement
+  said before a start, with a message that names the version needed and the way around it; a test with an older QEMU,
+  or with a fake QEMU that refuses the option.

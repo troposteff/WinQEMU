@@ -439,7 +439,7 @@ the requirements concerned, then update the entry.
 - **Impact**: the confidential release path of the strategy cannot be followed as written yet.
 - **Priority**: P2 (raised from P3 by the maintainer on 14 December 2026, for conformity with [TESTING](TESTING.md)
   §8.3 and a more reliable release process). **Status**: In progress.
-- **Pull request**: (number added when opened). `Publish-Store.ps1 -PublishMode Manual` sets the mode on the draft,
+- **Pull request**: [#30](https://github.com/troposteff/WinQEMU/pull/30). `Publish-Store.ps1 -PublishMode Manual` sets the mode on the draft,
   reads it back from the Store and shows it before submitting. Not yet used for a real submission.
 - **Validation**: a submission made with deferred manual publication, certified, then published by hand, with the
   delay until availability measured.

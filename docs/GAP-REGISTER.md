@@ -78,7 +78,7 @@ the requirements concerned, then update the entry.
 | [GAP-033](#gap-033) | No manual test scenarios | P3 | Open |
 | [GAP-034](#gap-034) | No compatibility matrix or environment classification | P4 | Open |
 | [GAP-035](#gap-035) | The release tooling cannot submit to the Store with deferred manual publication | P3 | Open |
-| [GAP-036](#gap-036) | The match between a certified package and the published sources is not demonstrated | P3 | Open |
+| [GAP-036](#gap-036) | The match between a certified package and the published sources is not demonstrated | P2 | In progress |
 | [GAP-037](#gap-037) | No procedure for a regression found after a release | P4 | Open |
 | [GAP-038](#gap-038) | Reviews and their findings are not recorded systematically | P4 | Open |
 | [GAP-039](#gap-039) | No procedure for intermittent test failures | P4 | Open |
@@ -448,9 +448,28 @@ the requirements concerned, then update the entry.
   commit that set the version, and the Store build records the commit it was built from; nothing compares a certified
   package's sources with the sources published in `main` when the commits differ after merging (squash).
 - **Impact**: for a fix prepared privately, the published sources could not be shown to match the certified package.
-- **Priority**: P3. **Status**: Open.
-- **Validation**: a check that compares the application sources of the commit a package was built from with those of
-  the published commit, and fails on any difference.
+- **Priority**: P2 (raised from P3 by the maintainer on 14 December 2026, for conformity with [TESTING](TESTING.md)
+  §8.3 and §8.4 and a more reliable release process). **Status**: In progress.
+- **Pull request**: [#31](https://github.com/troposteff/WinQEMU/pull/31). The proof has five parts, of which the comparison of Git trees is one:
+  - *Sources*: `tools/Assert-PackageSources.ps1` compares, file by file (mode and content), the application sources of
+    the built commit with those of the published one; `New-GitHubRelease.ps1` runs it. Checked on real and constructed
+    commits (same tree under another identifier, documentation-only change: accepted; one byte or one file mode changed
+    in the application: refused).
+  - *Build inputs*: `Build-StorePackage.ps1` records in `build.json` the commit, the .NET SDK version and the packages
+    NuGet restored for the application, by NuGet's SHA-512 (list in `build-inputs.txt`). Not recorded: the Windows and
+    Visual Studio build tools outside those packages, and the build machine itself.
+  - *Package built*: its SHA-256, in `build.json`.
+  - *Package submitted*: `Publish-Store.ps1` refuses to upload a package whose SHA-256 is not the built one, and records it
+    in `submitted.json`.
+  - *Package certified*: `tools/Compare-CertifiedPackage.ps1`, run by `New-GitHubRelease.ps1`, requires the package the
+    Store serves to be the submitted one, file by file, apart from what the Store's signing adds (signature, catalog,
+    block map, content types, the manifest's `PhoneIdentity`). Checked on the submitted and certified packages of
+    2026.1.6 and 2026.1.7 (accepted) and on mismatched versions (refused).
+
+  None of it has been used for a release yet; the build record and the submission record will first be written by the
+  next Store version.
+- **Validation**: a release whose published sources, build inputs, built, submitted and certified packages are shown
+  to correspond by these checks, and a refusal when any of them differs.
 
 ### GAP-037
 

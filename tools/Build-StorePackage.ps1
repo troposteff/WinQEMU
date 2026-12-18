@@ -90,7 +90,25 @@ try {
     }
     $uploadName = "WinQEMU_$($info.Display)_x64.msix"
     Copy-Item $msix.FullName (Join-Path $out $uploadName) -Force
-    @{ Version = $info.Package; Commit = $builtCommit; VersionCommit = $versionCommit } | ConvertTo-Json | Set-Content (Join-Path $out 'build.json') -Encoding utf8NoBOM
+    # What the package was built from and what it is (GAP-036): the commit, the SDK and every package NuGet restored for the
+    # application (by NuGet's own SHA-512, the list kept beside it), and the package's own SHA-256, which
+    # Publish-Store.ps1 checks before uploading and New-GitHubRelease.ps1 checks the certified package against.
+    $restored = @(foreach ($project in 'WinQEMU', 'WinQEMU.Core', 'WinQEMU.Cli') {
+        $assets = Join-Path $root "$project\obj\project.assets.json"
+        if (-not (Test-Path $assets)) { throw "$assets not found after the build." }
+        $libraries = (Get-Content $assets -Raw | ConvertFrom-Json -AsHashtable).libraries
+        foreach ($key in $libraries.Keys) { if ($libraries[$key].type -eq 'package') { "$key $($libraries[$key].sha512)" } }
+    }) | Sort-Object -Unique
+    $restored -join "`n" | Set-Content (Join-Path $out 'build-inputs.txt') -Encoding utf8NoBOM -NoNewline
+    [ordered]@{
+        Version = $info.Package
+        Commit = $builtCommit
+        VersionCommit = $versionCommit
+        Sha256 = (Get-FileHash (Join-Path $out $uploadName) -Algorithm SHA256).Hash.ToLowerInvariant()
+        Sdk = (dotnet --version).Trim()
+        Packages = $restored.Count
+        PackagesSha256 = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.Text.Encoding]::UTF8.GetBytes($restored -join "`n"))).ToLowerInvariant()
+    } | ConvertTo-Json | Set-Content (Join-Path $out 'build.json') -Encoding utf8NoBOM
 } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

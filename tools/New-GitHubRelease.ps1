@@ -13,7 +13,12 @@
 
     The last step of a release (docs/distribution.md, Releasing a version): run it once the Store has published the
     manifest's version (tools/Publish-Store.ps1, then certification), from the commit the Store package was built from or
-    a later one that changes only documentation or scripts; it refuses otherwise. Writes
+    a later one that changes only documentation or scripts; it refuses otherwise. The built commit is the one
+    Build-StorePackage.ps1 recorded in artifacts\store\v<version>\build.json, or -BuiltCommit: its application sources
+    must be those of the current commit (tools/Assert-PackageSources.ps1), even when its identifier differs, as after a
+    squash merge. The package the Store serves must be the one submitted to it (tools/Compare-CertifiedPackage.ps1:
+    identical apart from what the Store's signing adds): the one in artifacts\store\v<version>\, whose SHA-256 is the one
+    recorded at build (build.json) and at upload (submitted.json), or -SubmittedPackage. Writes
     artifacts\github\v<version>\:
       WinQEMU_<version>_x64.msix          the package, as the Store serves it
       WinQEMU_<version>_License.xml       its offline licence
@@ -22,8 +27,16 @@
 
 .EXAMPLE
     pwsh ./tools/New-GitHubRelease.ps1
+.EXAMPLE
+    pwsh ./tools/New-GitHubRelease.ps1 -BuiltCommit 1a2b3c4
 #>
-param([string]$Root = (Split-Path $PSScriptRoot -Parent))
+param(
+    [string]$Root = (Split-Path $PSScriptRoot -Parent),
+    # The commit the Store package was built from, when artifacts\store\v<version>\build.json is not on this PC.
+    [string]$BuiltCommit,
+    # The .msix submitted to the Store, when artifacts\store\v<version>\ is not on this PC.
+    [string]$SubmittedPackage
+)
 
 $ErrorActionPreference = 'Stop'
 $productId = '9NTWD738Z396'
@@ -33,6 +46,18 @@ if ($info.Beta) { throw "$($info.Display) is a beta: only versions published on 
 # The tag goes on the current commit: it must hold the sources the Store package was built from. Documentation and scripts
 # may have moved on since the version was raised, the application must not.
 $null = & (Join-Path $PSScriptRoot 'Assert-SourcesAtVersion.ps1') -Root $Root -PackageVersion $info.Package
+# The version commit above is the one in this branch's history; the package may have been built from another commit with
+# the same sources (a squash merge, a branch prepared elsewhere). What counts is the commit it was built from.
+if (-not $BuiltCommit) {
+    $record = Join-Path $Root "artifacts\store\v$($info.Display)\build.json"
+    if (-not (Test-Path $record)) {
+        throw "No record of the commit the Store package was built from ($record): give it with -BuiltCommit."
+    }
+    $build = Get-Content $record -Raw | ConvertFrom-Json
+    if ([string]$build.Version -ne $info.Package) { throw "$record is for version $($build.Version), not $($info.Package)." }
+    $BuiltCommit = [string]$build.Commit
+}
+& (Join-Path $PSScriptRoot 'Assert-PackageSources.ps1') -Root $Root -BuiltCommit $BuiltCommit -PublishedCommit HEAD
 $commit = (git -C $Root rev-parse HEAD).Trim()
 git -C $Root fetch -q origin
 if (-not (git -C $Root branch -r --contains HEAD)) { throw 'The current commit is not pushed: push it first, the tag is created on GitHub.' }
@@ -78,6 +103,19 @@ if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -ne $
     throw "The package is not signed by the Store for WinQEMU ($($signature.Status), $($signature.SignerCertificate.Subject), $($signature.SignerCertificate.Issuer))."
 }
 
+# 3. The package submitted, and the Store's the same apart from its signing (GAP-036).
+$storeDir = Join-Path $Root "artifacts\store\v$($info.Display)"
+if (-not $SubmittedPackage) { $SubmittedPackage = Join-Path $storeDir "WinQEMU_$($info.Display)_x64.msix" }
+if (-not (Test-Path $SubmittedPackage)) { throw "The package submitted to the Store is not on this PC ($SubmittedPackage): give it with -SubmittedPackage." }
+$submittedHash = (Get-FileHash $SubmittedPackage -Algorithm SHA256).Hash.ToLowerInvariant()
+foreach ($recordName in 'build.json', 'submitted.json') {
+    $recorded = Get-Content (Join-Path $storeDir $recordName) -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
+    if ($recorded.Sha256 -and $recorded.Sha256 -ne $submittedHash) {
+        throw "$SubmittedPackage is not the package of $recordName ($($recorded.Sha256))."
+    }
+}
+& (Join-Path $PSScriptRoot 'Compare-CertifiedPackage.ps1') -Submitted $SubmittedPackage -Certified $package[0].FullName
+
 $msixName = "WinQEMU_$($info.Display)_x64.msix"
 $licenseName = "WinQEMU_$($info.Display)_License.xml"
 Move-Item $package[0].FullName (Join-Path $out $msixName)
@@ -89,7 +127,7 @@ $hashes = foreach ($name in $msixName, $licenseName) {
 }
 ($hashes | ForEach-Object { "$($_.Hash)  $($_.Name)" }) -join "`n" | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding utf8NoBOM -NoNewline
 
-# 3. The notes.
+# 4. The notes.
 $lines = Get-Content (Join-Path $Root 'packaging\store\listing.en.md') -Encoding utf8
 $start = [array]::IndexOf($lines, "## What's new in this version")
 if ($start -lt 0) { throw "listing.en.md has no '## What's new in this version' section." }

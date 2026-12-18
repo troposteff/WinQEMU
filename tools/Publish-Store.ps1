@@ -152,10 +152,16 @@ if (-not $resume) {
 
     # 3. The draft. The .msix itself is given: msstore then takes the file as it is, rather than looking at the repository
     # for a project to build (it recognises WinQEMU.csproj as a WinUI project).
+    # The package uploaded is the one built (GAP-036): its SHA-256 against build.json, recorded again once uploaded.
+    $record = Get-Content (Join-Path $packageDir 'build.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
+    $uploaded = (Get-FileHash $msix -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($record.Sha256 -and $record.Sha256 -ne $uploaded) { throw "$msixName is not the package built ($($record.Sha256)): build it again." }
     $publishArgs = @('publish', $msix, '--appId', $productId, '--noCommit')
     if ($RolloutPercentage) { $publishArgs += '--packageRolloutPercentage', $RolloutPercentage }
     if ($PriceId) { $publishArgs += '--priceId', $PriceId }
     Invoke-Msstore @publishArgs | Out-Host
+    [ordered]@{ Version = $info.Package; Package = $msixName; Sha256 = $uploaded; Uploaded = [DateTime]::UtcNow.ToString('o') } |
+        ConvertTo-Json | Set-Content (Join-Path $packageDir 'submitted.json') -Encoding utf8NoBOM
 }
 
 # 4. Listings, and only the new package left in the draft.
